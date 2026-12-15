@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dove sei?</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Scrollytelling illustrato in italiano sul confine tra cura, supervisione genitoriale e autonomia digitale nell'adolescenza. Una giornata di Marta vista dal padre: casa in sezione, telefono con una scelta, waffle chart di case (Censis 2025 e 2002), mappa del quartiere con notifiche di posizione e stagioni che cambiano, grafico a porte sull'età del primo smartphone, campana sui social, alberi le cui foglie riempiono griglie di dati HBSC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Schoolbell&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tenero e misurato, un albo illustrato che parla di dati.
+IDEA: il quartiere disegnato di Marta, visto attraverso il telefono del padre.
+COLOUR and TYPE: #636AAE, lilla #ECDAEC, palette del brief; Averia Serif Libre, Plus Jakarta Sans, Schoolbell.
+LAYOUT: palcoscenico fisso a tutto schermo, scroll nativo a passi brevi che innesca microazioni.
+*/
+:root{
+  --pink:#EC708D;--pink2:#F3A5B9;--brown:#5F4331;--brown2:#BB9377;--teal:#56868C;--teal2:#9ABCC1;--yellow:#FFD35E;--yellow2:#FFE59A;--navy:#464C87;--violet:#787FBB;--cream:#F7F3E3;
+  --indigo:#636AAE;--lilac:#ECDAEC;--ink:#3B3F72;
+  --mx:10vw;--sh:34svh;
+  --serif:"Averia Serif Libre",Georgia,serif;--sans:"Plus Jakarta Sans",system-ui,sans-serif;--hand:Schoolbell,cursive;
+  color-scheme:light}
+@media (max-width:760px){:root{--mx:15vw}}
+*{box-sizing:border-box;min-width:0}
+html{overscroll-behavior-y:none;background:var(--indigo)}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--indigo);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0;text-align:left}
+.steps{position:relative;z-index:0;pointer-events:none}
+.step{height:var(--sh)}
+.step.locked{display:none}
+.tail{height:calc(100svh - var(--sh))}
+.stage{position:fixed;inset:0;z-index:1;overflow:hidden;touch-action:pan-y}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+.scene.on{opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.world img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+.notrans,.notrans *{transition:none!important}
+.num{font-variant-numeric:tabular-nums}
+.mob{display:none}
+@media (max-width:760px){.mob{display:inline}.desk{display:none}}
+
+/* puntino ricolorato */
+.pdot{position:absolute;width:var(--d,100px);height:var(--d,100px);transform:translate(-50%,-50%);pointer-events:none}
+.pdot i{position:absolute;inset:0;background:var(--c,#EC708D);-webkit-mask:url(assets/puntino.png) center/contain no-repeat;mask:url(assets/puntino.png) center/contain no-repeat}
+.pdot i.aura{inset:0;opacity:0;-webkit-mask:none;mask:none;border-radius:50%;background:radial-gradient(closest-side,var(--c,#EC708D) 35%,transparent 100%)}
+.pulse i.aura{animation:aura 3.6s ease-in-out infinite}
+@keyframes aura{0%,100%{transform:scale(1.12);opacity:.3}50%{transform:scale(1.72);opacity:.13}}
+
+/* frasi narrative */
+.ntext{font-family:var(--serif);font-weight:700;color:var(--indigo);font-size:clamp(32px,min(5.6vw,9.4vh),100px);line-height:1.12;letter-spacing:-.005em;text-wrap:pretty;max-width:15.5em}
+#narr{position:absolute;inset:0;z-index:12;background:var(--lilac);display:flex;align-items:flex-end;padding:0 var(--mx) max(10vh,48px);opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s;pointer-events:none}
+#narr.on{opacity:1;visibility:visible;transition:opacity .9s ease,visibility 0s}
+#narr.clear{background:transparent}
+#narr.digi{background:var(--indigo)}
+#narr.digi .ntext{color:var(--lilac)}
+#narr .ntext{transition:opacity .6s}
+@media (max-width:760px){.ntext{font-size:clamp(27px,8.6vw,44px);max-width:none}#narr{padding-bottom:max(9vh,40px)}}
+
+/* copertina */
+#cover{background:var(--indigo);color:var(--lilac);display:flex;align-items:center;padding:0 var(--mx);transition:opacity .6s ease,transform 1.1s cubic-bezier(.65,0,.35,1),visibility 0s linear 1.1s;z-index:20}
+#cover.on{transition:opacity .6s ease,transform 1.1s cubic-bezier(.65,0,.35,1),visibility 0s}
+#cover.gone{transform:translateY(-100%)}
+.cover-in{display:flex;flex-direction:column;align-items:flex-start}
+#cover h1{font-family:var(--serif);font-weight:700;font-size:min(13.2vw,25vh);line-height:.9;letter-spacing:-.01em;margin:0 0 .16em;white-space:nowrap;color:var(--lilac)}
+.qm{position:relative;display:inline-block;font-size:1.72em;line-height:.5;vertical-align:baseline;margin-left:.03em}
+.qm .aura{position:absolute;left:var(--ax,50%);top:var(--ay,80%);width:var(--ad,.2em);height:var(--ad,.2em);margin:calc(var(--ad,.2em)/-2) 0 0 calc(var(--ad,.2em)/-2);border-radius:50%;background:var(--lilac);pointer-events:none;animation:qaura 3.6s cubic-bezier(.2,.6,.3,1) infinite}
+.qm .aura.b{animation-delay:1.8s}
+@keyframes qaura{0%{transform:scale(1);opacity:.5}100%{transform:scale(4.2);opacity:0}}
+.sub1{font-family:var(--sans);font-weight:600;font-size:clamp(16px,1.85vw,32px);line-height:1.3;color:#fff}
+.sub2{font-family:var(--sans);font-weight:300;font-size:clamp(15px,1.6vw,28px);line-height:1.35;margin-top:.3em;color:#fff}
+.hint{position:absolute;left:var(--mx);bottom:max(22px,env(safe-area-inset-bottom));font-family:var(--sans);font-weight:500;font-size:14px;letter-spacing:.04em;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;transition:opacity .4s}
+.hint::after{content:"";width:1.5px;height:26px;margin-left:1.2em;background:currentColor;animation:drip 1.6s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media (max-width:760px){#cover h1{font-size:15.5vw}.sub1{font-size:4.6vw}.sub2{font-size:3.75vw}}
+
+/* casa e telefono */
+#house{background:var(--lilac);z-index:1}
+#houseImg,#houseAdo{transition:opacity 1s}
+#houseAdo{opacity:0;-webkit-mask:linear-gradient(180deg,transparent 0,#000 1.2%,#000 98.8%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 1.2%,#000 98.8%,transparent 100%)}
+#phone{position:absolute;transform-origin:50% 100%;transition:transform 1.4s cubic-bezier(.65,0,.35,1),opacity .6s}
+#phone img{position:absolute;inset:0;width:100%;height:100%}
+#phoneUI{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s linear .6s}
+#phoneUI.on{opacity:1;visibility:visible;transition:opacity .6s,visibility 0s}
+.ptime{position:absolute;left:0;width:96%;top:12.2%;text-align:center;font-family:var(--hand);font-weight:400;line-height:1;color:var(--brown)}
+.pdate{position:absolute;left:0;width:96%;top:28.6%;text-align:center;font-family:var(--hand);line-height:1.1;color:var(--brown)}
+.ans{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s;-webkit-appearance:none}
+.ans.in{opacity:1;transform:none}
+.ans>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ans .tint{position:absolute;inset:0;background:var(--full);opacity:0;transition:opacity .3s;-webkit-mask:var(--shape) center/100% 100% no-repeat;mask:var(--shape) center/100% 100% no-repeat}
+.ans .tx{position:absolute;left:7%;right:6%;top:9%;bottom:12%;display:flex;align-items:center;font-family:var(--sans);font-weight:500;line-height:1.22;text-align:left;color:var(--brown);transition:color .3s}
+.ans[aria-pressed=true] .tint{opacity:1}
+.ans[aria-pressed=true] .tx{color:var(--on)}
+@media (hover:hover){.ans:hover .tint{opacity:1}.ans:hover .tx{color:var(--on)}}
+.ans:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:10px}
+.ans[data-p=discreto]{--full:#FFD35E;--on:#3B2A20}
+.ans[data-p=apprensivo]{--full:#56868C;--on:#F7F3E3}
+.ans[data-p=fatalista]{--full:#EC708D;--on:#2E1E18}
+#phrase0,#q1{position:absolute;opacity:0;transition:opacity .8s ease}
+#phrase0.on,#q1.on{opacity:1}
+#hint2{color:var(--indigo);opacity:0}
+#hint2.on{opacity:1}
+#mdotH{--d:120px;--c:#EC708D;opacity:0;transition:opacity .9s}
+
+/* waffle */
+#waffle{z-index:3}
+#wbg{position:absolute;inset:0;background:var(--lilac)}
+.wui{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"t s" "g g" "l l" "f f";padding:clamp(20px,5vh,56px) var(--mx) clamp(16px,3.4vh,34px);gap:clamp(10px,2.4vh,26px) 24px;transition:opacity .7s}
+.wui.fade{opacity:0}
+.wtitle{grid-area:t;align-self:center;font-family:var(--sans);font-weight:600;font-size:clamp(22px,2.6vw,38px);line-height:1.15;color:var(--ink);transition:opacity .35s}
+.seg{grid-area:s;align-self:center;justify-self:end;display:inline-flex;border:2px solid var(--ink);border-radius:999px;padding:3px;gap:3px;background:#fff8}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:44px;padding:0 18px;font-family:var(--sans);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#gridBox{grid-area:g;align-self:center;width:100%}
+.legend{grid-area:l;display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;padding:0;list-style:none;font-family:var(--sans);font-size:15px;justify-content:flex-start}
+.legend li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.legend img{width:26px;height:auto}
+.legend b{font-weight:600;font-variant-numeric:tabular-nums;transition:opacity .3s}
+.wfoot{grid-area:f;display:flex;flex-direction:column;gap:4px}
+.src{font-family:var(--sans);font-size:12.5px;line-height:1.4;color:var(--ink);opacity:.85;margin:0;max-width:110ch}
+.src i{font-style:italic}
+#cells{position:absolute;inset:0;pointer-events:none;z-index:6}
+.cell{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;transition:opacity .9s}
+.cell img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease var(--d,0s)}
+.cell img.on{opacity:1}
+@media (max-width:760px){
+  .wui{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"t" "g" "s" "l" "f";gap:12px}
+  .seg{justify-self:start}
+  .legend{gap:6px 16px;font-size:13px}
+  .legend img{width:20px}
+  .src{font-size:11.5px}
+}
+
+/* mappa */
+#map{background:var(--lilac);z-index:2}
+.wh{transform-origin:50% 100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .3s;opacity:0}
+.built .wh{opacity:1}
+.tree,.lm{transform-origin:50% 100%;transform:scale(0);opacity:0;transition:transform .7s cubic-bezier(.3,1.5,.5,1) var(--d,0s),opacity .25s var(--d,0s)}
+.withTrees .tree,.withLm .lm{transform:scale(1);opacity:1}
+.tree img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.tree img.s{opacity:0}
+.lab{position:absolute;font-family:var(--hand);font-size:150px;line-height:1;color:var(--ink);white-space:nowrap;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s;z-index:9000;
+  text-shadow:0 0 10px #ECDAEC,7px 0 0 #ECDAEC,-7px 0 0 #ECDAEC,0 7px 0 #ECDAEC,0 -7px 0 #ECDAEC,5px 5px 0 #ECDAEC,-5px 5px 0 #ECDAEC,5px -5px 0 #ECDAEC,-5px -5px 0 #ECDAEC}
+.lab.onpark{color:#FFF8EC;text-shadow:0 0 14px #4F5A1C,6px 0 0 #6C7426,-6px 0 0 #6C7426,0 6px 0 #6C7426,0 -6px 0 #6C7426,4px 4px 0 #6C7426,-4px 4px 0 #6C7426,4px -4px 0 #6C7426,-4px -4px 0 #6C7426}
+.withLm .lab,.withTrees .plab{opacity:1;transform:none}
+#xing2{position:absolute;z-index:1;opacity:0;transition:opacity .8s;transform-origin:50% 50%}
+#xing2.on{opacity:1}
+#mapWorld>img,#mapItems,#mapSvg{transition:opacity .9s}
+#mapWorld.dim>img,#mapWorld.dim #mapItems,#mapWorld.dim #mapSvg{opacity:.5}
+#mapSvg{position:absolute;left:0;top:0;z-index:8000;overflow:visible;pointer-events:none}
+#dots{position:absolute;left:0;top:0;z-index:8500}
+#dots .pdot{opacity:0;transition:opacity .6s}
+#dots .pdot.in{opacity:1}
+#dotM{--d:108px;--c:#EC708D}
+#dotF{--d:100px;--c:#5F4331}
+.tr{--c:#EC708D}
+
+/* notifiche */
+#notifs{position:fixed;z-index:50;top:max(16px,env(safe-area-inset-top));right:max(16px,calc(var(--mx)*.35));width:min(380px,calc(100vw - 28px));display:flex;flex-direction:column;gap:6px;pointer-events:none;transition:opacity .5s,transform .5s}
+#notifs.hide{opacity:0;transform:translateX(30px)}
+.notif{position:relative;aspect-ratio:676/191;display:flex;align-items:center;gap:12px;padding:0 9% 2% 7%;font-family:var(--sans);font-weight:500;font-size:15px;line-height:1.3;color:var(--brown);animation:nin .7s cubic-bezier(.2,.9,.3,1.1) both;transition:opacity .45s,transform .45s,margin .45s}
+.notif>img{position:absolute;inset:0;width:100%;height:100%;z-index:-1;filter:drop-shadow(0 6px 14px rgba(47,43,87,.16))}
+.notif .pdot{position:relative;flex:none;transform:none;--d:16px}
+.notif.old{animation:none}
+.notif.out{opacity:0;transform:translateY(14px) scale(.96)}
+@keyframes nin{from{transform:translateX(115%);opacity:.3}to{transform:none;opacity:1}}
+@media (max-width:760px){
+  #notifs{left:50%;right:auto;transform:translateX(-50%);width:min(380px,calc(100vw - 20px));top:max(10px,env(safe-area-inset-top));gap:4px}
+  #notifs.hide{transform:translate(-50%,-30px)}
+  .notif{aspect-ratio:676/150;font-size:14px}
+  @keyframes nin{from{transform:translateY(-130%);opacity:.3}to{transform:none;opacity:1}}
+}
+
+/* schede grafico */
+.chartSc{z-index:8;background:var(--lilac);display:flex;flex-direction:column;padding:clamp(22px,5.5vh,60px) var(--mx) clamp(16px,3vh,30px);gap:clamp(14px,3vh,32px)}
+.ctitle{font-family:var(--sans);font-weight:600;font-size:clamp(20px,2.4vw,34px);line-height:1.2;color:var(--ink);max-width:30em;text-wrap:pretty}
+.cbody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.cfoot{display:flex;flex-direction:column;gap:3px}
+@media (max-width:760px){.ctitle{font-size:clamp(18px,5.4vw,24px)}}
+
+/* porte */
+.doors{display:grid;grid-template-columns:repeat(4,var(--dw));gap:var(--dg);align-items:end}
+.dcol{display:flex;flex-direction:column;align-items:center;gap:8px;width:var(--dw)}
+.pct{font-family:var(--sans);font-weight:600;font-size:clamp(17px,2.1vw,30px);font-variant-numeric:tabular-nums;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;white-space:nowrap}
+.dcol.open .pct{opacity:1;transform:none;transition-delay:1.25s}
+.frame{position:relative;width:var(--dw);height:calc(var(--dw)*var(--fr));perspective:1100px}
+.vano{position:absolute;inset:0;background:var(--op);box-shadow:inset 0 0 0 calc(var(--dw)*.035) var(--bc);border-radius:2px;overflow:hidden}
+.bar{position:absolute;left:16%;right:16%;bottom:0;height:0;background:var(--bc);transition:height 1.5s cubic-bezier(.3,0,.2,1) .2s}
+.dcol.open .bar{height:var(--v)}
+.leaf{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 50%;transition:transform 1.4s cubic-bezier(.55,0,.25,1);z-index:2}
+.dcol.open .leaf{transform:rotateY(-78deg)}
+.age{font-family:var(--sans);font-weight:600;font-size:clamp(13px,1.5vw,19px);line-height:1.2}
+@media (max-width:760px){.doors{grid-template-columns:repeat(2,var(--dw))}}
+
+/* campana */
+#campSc{background:#F2EDDC url(assets/sfondo-campana.png) center/cover}
+.game{position:relative;flex:none}
+.cg{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+.cg>img{position:absolute;inset:0;width:100%;height:100%}
+.cline{clip-path:inset(100% 0 0 0)}
+.cfill{position:absolute;inset:0;background:var(--fc);opacity:0;transition:opacity .45s;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
+.cfill.on{opacity:1}
+.cnum{position:absolute;font-family:var(--hand);color:var(--navy);line-height:1;transform:translate(-50%,-50%) rotate(var(--cr,0deg));opacity:0;transition:opacity .35s;z-index:3}
+.cnum.on{opacity:1}
+.jd{position:absolute;z-index:4;opacity:0;transition:opacity .45s}
+.jd.on{opacity:1}
+.cdata{display:flex;flex-direction:column;gap:10px;min-height:4.6em}
+.crow{display:flex;align-items:baseline;gap:12px;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
+.crow.on{opacity:1;transform:none}
+.crow .sw{flex:none;width:16px;height:16px;border-radius:3px;transform:translateY(1px)}
+.crow .v{font-family:var(--sans);font-weight:700;font-size:clamp(20px,2.3vw,30px);font-variant-numeric:tabular-nums;min-width:4.2ch}
+.crow .t{font-family:var(--sans);font-size:clamp(14px,1.4vw,18px);line-height:1.3}
+
+/* foglie */
+#leafSc{background:#EEF0DC}
+.trees{position:relative;flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:clamp(18px,3.4vw,56px);width:100%}
+.ctx{position:absolute;inset:0;pointer-events:none;z-index:0}
+.ctx img{position:absolute;opacity:.24;transform:translateX(-50%)}
+.tcol{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .7s,transform .7s}
+.tcol .timg{height:var(--th);width:auto;display:block}
+.tage{font-family:var(--sans);font-weight:600;font-size:clamp(15px,1.5vw,19px)}
+.grids{display:flex;gap:var(--gg)}
+.gwrap{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(10,var(--cs));grid-auto-rows:var(--cs);gap:1px}
+.c{position:relative}
+.c img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:contain;opacity:.16;transition:opacity .3s}
+.c.hl img{opacity:1}
+.glab{font-family:var(--sans);font-size:12.5px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.glab img{width:14px;height:14px;object-fit:contain}
+.glab .gv{font-weight:700;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .6s}
+.tcol.done .gv{opacity:1}
+#flyL{position:fixed;inset:0;pointer-events:none;z-index:40}
+#flyL img{position:absolute;left:0;top:0;will-change:transform}
+@media (max-width:760px){
+  .trees{flex:1;max-height:66vh;align-items:center}
+  .tcol{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .tcol.hid{opacity:0;transform:translate(-30%,-50%);pointer-events:none}
+  .tcol.prev{opacity:0;transform:translate(-70%,-50%)}
+  .all .trees{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;max-height:none;flex:1}
+  #hint2{display:none!important}
+  .all .tcol{position:static;transform:none;opacity:1;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+  .all .tcol .timg{grid-row:1/3;height:calc(var(--th)*.42)}
+  .all .tage{grid-column:2;font-size:14px;justify-self:start}
+  .all .grids{grid-column:2}
+  .all .ctx{display:none}
+}
+/* ===== capitolo 3 ===== */
+/* scuola e treemap (dentro la mappa) */
+#veil{position:absolute;left:-200px;top:-200px;width:6200px;height:6200px;background:var(--lilac);opacity:0;z-index:9100;pointer-events:none}
+#schoolL{position:absolute;left:0;top:0;z-index:9200;pointer-events:none}
+#schoolL>*{position:absolute;opacity:0}
+#schoolL img{display:block}
+.tmA{overflow:visible}
+.tmA img{position:absolute;inset:0;width:100%;height:100%}
+#tmUI{position:absolute;inset:0;z-index:9;pointer-events:none}
+#tmUI>*{position:absolute;opacity:0;transition:opacity .7s}
+#tmUI .on{opacity:1}
+#tmTitle{left:var(--mx);right:var(--mx);top:clamp(20px,5vh,56px)}
+.tmPct{transform:translate(-50%,-50%);font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1}
+#tmLeg{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0;padding:0;list-style:none;font-family:var(--sans);font-size:15px;color:var(--ink)}
+#tmLeg li{display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .6s}
+#tmLeg li.on{opacity:1}
+#tmLeg .sw{width:16px;height:16px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #9E2A2B55}
+#tmLeg b{font-weight:700;font-variant-numeric:tabular-nums}
+#tmFoot{left:var(--mx);right:var(--mx);bottom:clamp(14px,3vh,30px);display:flex;flex-direction:column;gap:3px}
+/* banco e righello */
+#deskSc{z-index:9;background:#FFE499}
+#deskWorld{position:absolute;left:0;top:0;transform-origin:0 0;width:4968px;height:3515px}
+#deskWorld>img{position:absolute;left:0;top:0;width:4968px;height:3515px}
+#rWrap{position:absolute;opacity:0}
+#rBg{position:absolute;left:-150%;top:-150%;width:400%;height:400%;background:#FFE499}
+#rWrap>img,#rWrap>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+@media (max-width:760px){#rWrap>img{-webkit-mask:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%),linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%),linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%);mask-composite:intersect}}
+#rulerUI{position:absolute;inset:0;pointer-events:none}
+#rulerUI>*{position:absolute;opacity:0;transition:opacity .8s}
+#rulerUI .on{opacity:1}
+#rQ{left:var(--mx);right:var(--mx);top:clamp(20px,5vh,56px);display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px)}
+#rQ .nq{font-family:var(--serif);font-weight:700;color:var(--indigo);font-size:clamp(26px,3.4vw,52px);line-height:1.1}
+#rFoot{left:var(--mx);right:var(--mx);bottom:clamp(12px,2.6vh,26px);background:#ECDAECEE;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:3px;max-width:80ch}
+.rnum{font-family:var(--hand);font-weight:400;fill:var(--ink)}
+#r40{font-family:var(--hand);fill:#9E2A2B}
+#rOltre{font-family:var(--sans);font-weight:700;fill:#9E2A2B}
+#rSvg .fx{opacity:0;transition:opacity .6s}
+#rSvg .fx.on{opacity:1}
+/* mappa negativa */
+#neg{background:var(--indigo);z-index:3}
+#negWorld{position:absolute;left:0;top:0;transform-origin:0 0;width:5788px;height:5798px}
+#negWorld>img,#negItems img{position:absolute;display:block}
+#negRoads{position:absolute;left:0;top:0}
+#negRoads path,#negRoads polygon,#negRoads rect,#negRoads polyline{fill:#ECDAEC}
+#neg.drag{cursor:grab}
+#negX{position:absolute;z-index:2;overflow:visible;opacity:0;transform-origin:50% 50%}
+#negX polygon{fill:#636AAE}
+#morph polygon{fill:#ECDAEC}
+#crumpleC{position:absolute;inset:0;width:100%;height:100%;z-index:30;display:none;pointer-events:none}
+/* grafico delle strade */
+#barSc{z-index:8;background:var(--indigo);color:var(--lilac)}
+#barSc .ctitle,#barSc .src{color:var(--lilac)}
+#bars,#single{position:absolute;inset:0}
+#bars>*,#single>*{position:absolute}
+.fd{opacity:0;transition:opacity .7s}
+.fd.on{opacity:1}
+.bTitle{left:var(--mx);right:var(--mx);top:clamp(20px,5vh,56px)}
+.bScale{font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;color:var(--lilac);transform:translateX(-50%);white-space:nowrap}
+.bScale.end{transform:translateX(-50%)}
+.bLine{width:0;border-left:1.5px dashed #ECDAEC;opacity:0;transition:opacity .7s}
+.bLine.on{opacity:.16}
+.bDesc{font-family:var(--sans);font-weight:500;font-size:15px;line-height:1.25;color:var(--lilac)}
+.bBox{transform-origin:0 50%}
+.bBox>img{position:absolute;display:block}
+.bPie{left:0;top:0;width:100%;height:100%}
+.bMain{position:absolute;left:0}
+.bMain img{position:absolute;inset:0;width:100%;height:100%}
+.bPct.out{color:var(--lilac)}
+.bPct{font-family:var(--sans);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;color:#2E3266;transform:translateY(-50%);white-space:nowrap}
+.bFoot{left:var(--mx);right:var(--mx);bottom:clamp(14px,3vh,30px);display:flex;flex-direction:column;gap:3px}
+#morph{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#morph path{fill:none;stroke:#ECDAEC;stroke-linecap:butt;stroke-linejoin:round}
+.sBig{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;color:var(--lilac);line-height:1;white-space:nowrap}
+.sSub{font-family:var(--sans);font-weight:500;color:var(--lilac)}
+@media (max-width:760px){
+  #tmLeg{font-size:13px;gap:4px 16px}
+  .bDesc{font-size:13px}
+  .bPct{font-size:15px}
+  .bScale{font-size:11.5px}
+  #rFoot{padding:8px 10px}
+}
+
+/* ===== capitolo 4 ===== */
+#dotP{--d:108px;--c:#56868C}
+.fdot{--d:124px}
+#pdotH{--d:120px;--c:#56868C;opacity:0;transition:opacity .9s}
+/* smartphone del padre */
+#phSc{background:var(--indigo);z-index:9}
+#phBox{position:absolute;left:0;top:0;width:1266px;height:2461px;transform-origin:0 0}
+#phImg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#phScr{position:absolute;inset:0;-webkit-mask:url(assets/cellulare-schermo.png) 0 0/100% 100% no-repeat;mask:url(assets/cellulare-schermo.png) 0 0/100% 100% no-repeat}
+#phApps{position:absolute;inset:0}
+.app{position:absolute;left:0;top:0;background-color:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:background-color .55s ease,opacity .55s ease}
+#phWin{position:absolute;left:68px;top:86px;width:1129px;height:2287px;overflow:hidden;transform-origin:50% 50%;background:#ECDAEC}
+#phCv{position:absolute;transform-origin:50% 50%}
+#phMap{position:absolute;inset:0;width:100%;height:100%;display:block}
+#phSc .ntext{position:absolute;color:var(--lilac);opacity:0;transition:opacity .8s}
+#phSc .ntext.on{opacity:1}
+#phUI>*{position:absolute;opacity:0;transition:opacity .7s}
+#phUI .on{opacity:1}
+#phUI .ctitle,#phUI .src{color:var(--lilac)}
+.phPct{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;color:var(--lilac);line-height:1;font-size:clamp(44px,6.4vw,92px)}
+.phDesc{font-family:var(--sans);font-weight:500;color:var(--lilac);font-size:clamp(16px,1.5vw,22px);line-height:1.3;margin-top:.5em}
+#phData>*{transition:opacity .6s}
+#phLeg{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:15px;color:var(--lilac)}
+#phLeg .app{position:relative;width:22px;height:22px;--c:#ECDAEC}
+#phFoot{display:flex;flex-direction:column;gap:3px}
+@media (max-width:760px){.phPct{font-size:40px}.phDesc{font-size:15px;margin-top:.3em}#phLeg{font-size:13px}}
+/* radar */
+#radSc{z-index:6;pointer-events:none}
+#radGrad{position:absolute;inset:0;opacity:0;transition:opacity .9s}
+#radGrad.on{opacity:1}
+#radSvg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#radSvg .rs{opacity:0;transition:opacity .8s}
+#radSvg .rs.on{opacity:1}
+#radSvg .rref{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;fill:var(--ink)}
+#radSvg .rval{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;fill:#2E3266;paint-order:stroke;stroke:#ECDAEC;stroke-linejoin:round}
+#radUI>*{position:absolute;opacity:0;transition:opacity .7s}
+#radUI .on{opacity:1}
+#radLeg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+#radLeg li{display:flex;gap:10px;align-items:flex-start;font-family:var(--sans);font-size:clamp(14px,1.15vw,17px);line-height:1.32;color:var(--ink);opacity:0;transition:opacity .6s}
+#radLeg li.on{opacity:1}
+#radLeg .sw{flex:none;width:16px;height:16px;border-radius:50%;margin-top:3px;box-shadow:0 0 0 3px #fff8}
+#radLeg b{display:block;font-weight:700}
+#radFoot{display:flex;flex-direction:column;gap:3px}
+@media (max-width:760px){#radLeg{gap:8px}#radLeg li{font-size:13px}}
+
+@media (prefers-reduced-motion:reduce){.hint::after,.qm .aura,.pulse i.aura{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <section class="scene on" id="cover" aria-label="Copertina">
+    <div class="cover-in">
+      <h1>Dove sei<span class="qm" id="qm">?<span class="aura" aria-hidden="true"></span><span class="aura b" aria-hidden="true"></span></span></h1>
+      <p class="sub1">Controllare per proteggere <br class="mob">o lasciare spazio per crescere?</p>
+      <p class="sub2">I dati dietro il confine tra cura e autonomia <br class="mob">nell’adolescenza digitale.</p>
+    </div>
+    <div class="hint">scorri</div>
+  </section>
+
+  <section class="scene" id="house" aria-label="Casa di Marta">
+    <div class="world" id="houseWorld" style="width:3992px;height:3812px">
+      <img id="houseImg" src="assets/casa-sezionata-bimba.png" alt="La casa di Marta disegnata in sezione: camera, cucina e soggiorno" style="left:0;top:0;width:3992px;height:3812px">
+      <img id="houseAdo" src="assets/casa-sezionata-aadolescente.png" alt="" style="left:0;top:0;width:3992px;height:3812px">
+      <div id="phone"><img src="assets/callulare.png" alt="Il telefono del padre appoggiato sul divano"></div>
+      <div id="mdotH" class="pdot pulse"><i class="aura"></i><i></i></div>
+      <div id="pdotH" class="pdot pulse"><i class="aura"></i><i></i></div>
+    </div>
+    <p class="ntext" id="phrase0">Prima o poi, arriva sempre questa&nbsp;domanda.</p>
+    <h2 class="ntext" id="q1">Posso avere un telefono tutto&nbsp;mio?</h2>
+    <div id="phoneUI" role="group" aria-labelledby="q1">
+      <div class="ptime num" id="ptime">--:--</div>
+      <div class="pdate" id="pdate"></div>
+      <button class="ans" data-p="discreto" aria-pressed="false" data-b="alta"><img src="assets/notifica-alta-pieno.png" alt=""><span class="tint"></span><img src="assets/notifica-alta.png" alt=""><span class="tx">Sì. Ti do fiducia: concordiamo alcune regole e ci aggiorniamo se serve.</span></button>
+      <button class="ans" data-p="apprensivo" aria-pressed="false" data-b="centrale"><img src="assets/notifica-centrale-pieno.png" alt=""><span class="tint"></span><img src="assets/notifica-centrale.png" alt=""><span class="tx">Sì, ma attiviamo subito la posizione: voglio sapere quando arrivi e se cambi strada.</span></button>
+      <button class="ans" data-p="fatalista" aria-pressed="false" data-b="bassa"><img src="assets/notifica-bassa-pieno.png" alt=""><span class="tint"></span><img src="assets/notifica-bassa.png" alt=""><span class="tx">Sì, ormai è normale averlo. Vediamo strada facendo come andrà.</span></button>
+    </div>
+    <div class="hint" id="hint2">scorri</div>
+  </section>
+
+  <section class="scene" id="map" aria-label="Mappa del quartiere">
+    <div class="world" id="mapWorld" style="width:5788px;height:5798px">
+      <img src="assets/mappa-quadrato.png" alt="Mappa illustrata del quartiere con strade e parco" style="left:0;top:0;width:5788px;height:5798px">
+      <div id="mapItems"></div>
+      <img id="xing2" src="assets/strisce-pedonali.png" alt="Strisce pedonali sulla strada che porta al parco">
+      <svg id="mapSvg" width="5788" height="5798" viewBox="0 0 5788 5798" aria-hidden="true"><g id="legs"></g></svg>
+      <div id="veil"></div>
+      <div id="schoolL"></div>
+      <div id="dots" aria-hidden="true">
+        <div id="trail"></div>
+        <div id="dotF" class="pdot pulse"><i class="aura"></i><i></i></div>
+        <div id="dotM" class="pdot pulse"><i class="aura"></i><i></i></div>
+        <div id="dotP" class="pdot pulse"><i class="aura"></i><i></i></div>
+        <div id="fdots"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="waffle" aria-label="Che genitori siamo: cento case">
+    <div id="wbg"></div>
+    <div class="wui" id="wui">
+      <h2 class="wtitle" id="wtitle" aria-live="polite">Che genitori siamo</h2>
+      <div class="seg" role="group" aria-label="Anno">
+        <button type="button" data-y="2025" aria-pressed="true">2025</button>
+        <button type="button" data-y="2002" aria-pressed="false">2002</button>
+      </div>
+      <div id="gridBox"></div>
+      <ul class="legend" id="legend"></ul>
+      <div class="wfoot">
+        <p class="src">Fonte: Censis, <i>Essere genitori oggi</i>, 2026 (dati 2025; confronto con 2002).</p>
+        <p class="src">Nota: profili autoattribuiti da un campione di 1.000 genitori. Ogni casa corrisponde all’1%. Le case sono arrotondate, i numeri riportano le percentuali&nbsp;originali.</p>
+      </div>
+    </div>
+  </section>
+  <div id="cells" aria-hidden="true"></div>
+
+  <div id="narr" aria-live="polite"><p class="ntext" id="narrT"></p></div>
+
+  <section class="scene chartSc" id="chart" aria-label="Età del primo smartphone">
+    <h2 class="ctitle">Entro quale età si riceve il primo smartphone?</h2>
+    <div class="cbody"><div class="doors" id="doors"></div></div>
+    <div class="cfoot">
+      <p class="src">Fonte: Censis, <i>Essere genitori oggi</i>, 2026 (dati 2025).</p>
+      <p class="src">Nota: percentuali cumulative. Genitori con almeno un figlio fino a 14 anni che possiede uno smartphone; con più figli si considera il&nbsp;maggiore.</p>
+    </div>
+  </section>
+
+  <section class="scene chartSc" id="campSc" aria-label="Ai social, sì o no?">
+    <h2 class="ctitle">Ai social, sì o no?</h2>
+    <div class="cbody"><div class="game" id="game"><div class="cg" id="cg">
+      <img class="cline" id="cline" src="assets/campana-senza-numeri.png" alt="Campana disegnata sul selciato del parco">
+      <div class="jd pdot pulse" id="jdF" style="--c:#5F4331"><i class="aura"></i><i></i></div>
+      <div class="jd pdot pulse" id="jdM" style="--c:#EC708D"><i class="aura"></i><i></i></div>
+    </div></div></div>
+    <div class="cdata">
+      <div class="crow" id="rowA"><span class="sw" style="background:#BB9377"></span><span class="v">53,1%</span><span class="t">Genitori che non permettono l’utilizzo dei&nbsp;social</span></div>
+      <div class="crow" id="rowB"><span class="sw" style="background:#F3A5B9"></span><span class="v">46,9%</span><span class="t">Genitori che permettono l’utilizzo dei&nbsp;social</span></div>
+    </div>
+    <div class="cfoot">
+      <p class="src">Fonte: Censis, <i>Essere genitori oggi</i>, 2026 (dati 2025).</p>
+      <p class="src">Nota: genitori con almeno un figlio fino a 15 anni. Le caselle sono una rappresentazione&nbsp;arrotondata.</p>
+    </div>
+  </section>
+
+  <section class="scene chartSc" id="leafSc" aria-label="Ridurre il tempo sui social">
+    <h2 class="ctitle">Ridurre il tempo sui social: chi ci prova senza&nbsp;riuscirci?</h2>
+    <div class="trees" id="trees"><div class="ctx" id="ctx" aria-hidden="true"></div></div>
+    <div class="cfoot">
+      <p class="src">Fonte: Istituto Superiore di Sanità, <i>HBSC Italia 2022</i>, 2024 (dati 2022).</p>
+      <p class="src">Nota: studenti di 11, 13 e 15 anni. È uno dei nove criteri usati per valutare l’uso problematico dei social: da solo non indica un uso problematico. Ogni foglia corrisponde all’1% (valori&nbsp;arrotondati).</p>
+    </div>
+  </section>
+  <div id="flyL" aria-hidden="true"></div>
+  <section class="scene" id="deskSc" aria-label="Il banco di scuola e il righello">
+    <div id="deskWorld">
+      <img src="assets/banchetto.png" alt="Un banco di scuola visto dall’alto, con quaderni, squadre e un righello rosa">
+      <div id="rWrap">
+        <div id="rBg"></div>
+        <img src="assets/righello.png" alt="Il righello rosa sul banco, da vicino">
+        <svg id="rSvg" viewBox="0 0 4971 3513" aria-hidden="true">
+          <defs>
+            <mask id="rMask" maskUnits="userSpaceOnUse" x="0" y="0" width="4971" height="3513" style="mask-type:alpha"><image href="assets/righello-maschera.png" x="1000" y="800" width="3140" height="580"/></mask>
+            <clipPath id="rClip"><rect id="rClipR" x="1000" y="700" width="0" height="800"/></clipPath>
+            <filter id="crayon" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
+            <filter id="hand" x="-10%" y="-40%" width="120%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>
+          </defs>
+          <g mask="url(#rMask)"><g clip-path="url(#rClip)"><g id="rFill" filter="url(#crayon)"></g></g></g>
+          <g id="rNums"></g>
+          <g class="fx" id="r40g"><text id="r40" text-anchor="middle"></text></g>
+          <g class="fx" id="rArrowG" filter="url(#hand)"><path id="rArrow" fill="none" stroke="#9E2A2B" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g class="fx" id="rOltreG"><text id="rOltre">Oltre il 40%</text></g>
+        </svg>
+      </div>
+    </div>
+    <div id="rulerUI">
+      <div id="rQ"><p class="nq">Si può misurare una paura?</p><h2 class="ctitle">Quanti genitori temono isolamento e cyberbullismo?</h2></div>
+      <div id="rFoot"><p class="src">Fonte: UNICEF Italia e Xiaomi, <i>La vita digitale in famiglia</i>, 2026 (indagine Bilendi, settembre&nbsp;2026).</p><p class="src">Nota: 202 genitori di figli tra 6 e 14 anni. Il dato è pubblicato solo come soglia&nbsp;minima.</p></div>
+    </div>
+  </section>
+
+  <section class="scene" id="neg" aria-label="Il retro della mappa: il quartiere in negativo">
+    <div id="negWorld">
+      <img id="negImg" src="assets/mappa-negativo.png" alt="Il quartiere in negativo: strade chiare su fondo blu" style="left:0;top:0;width:5788px;height:5798px">
+      <svg id="negRoads" width="5788" height="5788.3" viewBox="0 0 1190.55 1190.62" preserveAspectRatio="none" aria-hidden="true"><path data-k="32" d="M314.25,401.38l-1.21,5.93-17.43,85.32-3.09,15.14-21.44,104.97-3.01,14.72-12.71,62.24-3.09,15.11-23.26,113.89-3.18,15.57-15.99,78.28v.03s-1.77,8.62-1.77,8.62l-.68,6.35-.17,1.6-10.6,99.28-.76,7.07-.84,7.85-7.12,66.64-1.59,14.96-7.01,65.6h-15.08l7.05-66.05,1.6-14.95,7.44-69.71.65-6.04,1-9.35,9.57-89.69.77-7.21.89-8.3c.03-.24.07-.47.11-.7l.08-.38,1.15-5.62,15.55-76.16,3.18-15.57,23.52-115.14,3.11-15.19,8.08-39.57,3.01-14.73,10.92-53.46,3.49-17.07,33.66-164.81-30.89-64.46-1.21-2.53-10.04-7.92-24.32-19.18-5.43-4.29-7.59-3.29-141.67-61.52h0l-13.77-5.98L0,203.83v-16.35l70.11,30.44,13.76,5.98,129.88,56.39,20.28,8.81c.6.26,1.15.59,1.66.99l1.17.93h0l27.69,21.84,11.89,9.38,1.17.93c.9.7,1.62,1.61,2.12,2.64l31.86,66.52,2.07,4.31C314.37,398.11,314.57,399.78,314.25,401.38Z"/><path data-k="33" d="M212.91,927.11l-1.23.44-4.46,1.6-15.69,5.61-127.83,45.74-21.94,7.85-41.76,14.95v-15.93l39.34-14.08s.01,0,.02,0l127.8-45.74,26.22-9.38,14.47-5.18c.66-.23,1.32-.37,1.98-.41.18-.02.37-.03.55-.03,3.08,0,5.96,1.91,7.06,4.97C218.84,921.42,216.81,925.71,212.91,927.11Z"/><path data-k="34" d="M648.01,0l-10.8,39.15-4.13,15-36.44,132.16-1.41,5.12-3.06,11.1-.94,3.41-22.24,80.66-4.08,14.8-.3,1.1c-.01.07-.03.14-.05.2l-27.67,90.64-1.91,6.27s-.01.05-.02.07l-2.48,8.13-23.69,77.61-2.46,8.07s-.03.08-.04.12l-1.91,6.26-27.68,90.69-4.41,14.44-17.19,56.33-4.39,14.36-37.11,121.58-1.99,6.53-.33,1.08c-.86,2.81-3.27,4.86-6.17,5.25l-1.4.19-7.1.95-170.78,23-15.75,2.12-84.17,11.33-76.58,49.21-7.08,4.55-10.88,6.99s-.01,0-.01,0l-.36.24-31,19.92v-17.83l9.58-6.16h.01l17.7-11.38.63-.4,14.42-9.27,76.86-49.39c.92-.59,1.96-.98,3.05-1.12l91.01-12.26,15.75-2.12,155.17-20.89,14.16-1.91,1.62-5.31,36.24-118.73,4.38-14.36,19.75-64.68c.03-.13.07-.25.11-.38l28.42-93.11,3-9.83c.06-.21.12-.41.19-.61l1.45-4.77,24.14-79.08,1.41-4.64h0l3.18-10.41,1.44-4.73,26.51-86.84,1.15-4.18,4.08-14.8,21.87-79.34,1.64-5.92,2.42-8.8,36.18-131.23,4.14-15L632.45,0H648.01Z"/><path data-k="35" d="M237.16,300.32l-4.57,6.44-99.1,139.69-8.74,12.32-73.41,103.48-8.68,12.24L0,634.61v-25.93l30.32-42.74h0s8.69-12.24,8.69-12.24l74.53-105.06,8.74-12.32,97.29-137.14,2.62-3.69-8.44-15.2-23.14-41.65-92.04-48.61-13.3-7.02L0,137.98v-16.97l91.26,48.19,13.31,7.03,88.38,46.68,6.64,3.5c1.28.68,2.34,1.72,3.05,2.99l1.97,3.55,32.25,58.07h0l.74,1.32C239,294.86,238.83,297.96,237.16,300.32Z"/><path data-k="36" d="M916.04,1190.55h-20.82l-44.18-45.91-14.86-15.45-91.69-95.28-12.81-13.32-89.53-93.04H130.64c-.47,0-.94-.05-1.4-.14l-96.03-18.28-2.21-.42-21.41-4.07h0l-9.59-1.83v-15.27l27.29,5.2.63.12,14.36,2.73,7.05,1.34,82.02,15.62h513.99c2.04,0,3.99.83,5.41,2.3l8.65,8.99,90.57,94.12,12.81,13.32,94.83,98.55,14.86,15.44L916.04,1190.55Z"/><path data-k="37" d="M464.87,0l-22.89,39.15-8.77,15-26.59,45.46-7.59,12.99-37.68,64.43-7.58,12.96-30.44,52.05-7.6,13-39.29,67.2-8.28,14.15-88.67,151.64-4.38,7.49-1.83,7.11-30.75,119.16,108.45,14.4,6.93.92c4.11.55,6.99,4.32,6.45,8.42-.5,3.77-3.72,6.52-7.43,6.52-.33,0-.66-.02-.99-.07l-7.97-1.06-111.01-14.73-4.61-.62c-.06,0-.12,0-.18-.02-.11,0-.21-.03-.32-.05-.96-.16-1.89-.52-2.75-1.08-.85-.54-1.59-1.25-2.17-2.11-1.2-1.78-1.58-3.99-1.04-6.07l.29-1.13,2.4-9.3,32.14-124.53.13-.52c.17-.67.44-1.31.79-1.91l6.49-11.09,88.78-151.82,7.64-13.08,38.93-66.57,7.61-13,74.44-127.31,7.6-12.99,26.52-45.36,7.93-13.56L447.51,0H464.87Z"/><path data-k="38" d="M1155.53,697.17v159.5c0,.37-.03.74-.08,1.11l-.96,6.39-17.11,114.39-2.29,15.27-21.48,143.58-2.23,14.94-5.72,38.2h-15.17l5.78-38.65,2.24-14.94,21.2-141.72,2.29-15.27,17.32-115.8,1.21-8.06v-155.23l-7.39-5.64-139.84-106.71-12.78-9.76-98.49-75.16-12.46-9.51-128.85-98.32-6.78-5.18-5.87-3.1-73.46-38.76-13.84-7.31-75.86-40.03-13.58-7.16-197.56-104.25-6.34-3.35c-3.66-1.93-5.07-6.47-3.13-10.13,1.93-3.66,6.47-5.07,10.13-3.13l6.92,3.65,194.06,102.41,13.58,7.16,83.53,44.08s.07.03.11.06l83.92,44.28,4.94,2.61c.37.19.72.42,1.05.67l6.75,5.15,132.99,101.49,12.46,9.51,99.48,75.91,13.81,10.54,143.91,109.82.64.49C1154.44,692.63,1155.53,694.83,1155.53,697.17Z"/><path data-k="39" d="M986.93,1190.55h-15.17l-6.19-42.52-2.19-15.07-17.74-121.79-2.17-14.86-19.06-130.88-2.17-14.85-12.54-86.15-2.18-14.9-15.01-103.07-.84-5.78-6.11-8.23-66.84-90.08-120.75-58.83-6.89-3.35-6.68-3.05-151.92-69.33-6.28-2.86-1.51-.69c-.44-.2-.86-.45-1.25-.73l-4.38-3.13h-.01l-14.27-10.22h0l-189.05-135.14-12.25-8.75-76.88-54.97-12.32-8.8-85.81-61.35-12.48-8.92L33.97,53.61l-12.73-9.1L0,29.33V10.89l33.59,24.01,12.73,9.11,75.78,54.17,12.48,8.92,86.89,62.12,12.28,8.78,77.34,55.29,12.24,8.75,200.34,143.22,7.9,5.65,5.32,2.43,85.88,39.19,14.03,6.4,54.17,24.72,6.43,2.94c.06.02.12.05.17.08l6.96,3.39,118.37,57.67,4.03,1.96c1.08.52,2.02,1.3,2.74,2.27l4.53,6.11,66.55,89.67,4.09,5.52c.74,1,1.22,2.16,1.4,3.39l.71,4.88h0s15.22,104.47,15.22,104.47l2.17,14.91,12.86,88.26,2.18,15,19.05,130.77,2.17,14.86,18.01,123.61,2.19,15.07L986.93,1190.55Z"/><path data-k="40" d="M274.78,584.26c-1.48,1.63-3.52,2.47-5.57,2.47-1.79,0-3.59-.64-5.03-1.94l-2.28-2.06-88.62-80.1-12.56-11.35-35.97-32.51-11.21-10.13-91.43-82.63-11.73-10.61-10.38-9.38v-20.22l16.71,15.1,11.75,10.62,93.82,84.8,11.21,10.13,34.64,31.31,11.36,10.27,85.9,77.63,8.85,8C277.31,576.44,277.55,581.18,274.78,584.26Z"/><path data-k="41" d="M34.75,909.29h-.03c-4.15-.02-7.49-3.39-7.47-7.53l.55-114.23c0-1.35.38-2.68,1.08-3.84l48.91-80.79,48.99-78.75c2.19-3.51,6.82-4.59,10.33-2.4,3.52,2.19,4.6,6.81,2.41,10.33l-48.95,78.66-47.78,78.94-.54,112.15C42.23,905.96,38.88,909.29,34.75,909.29Z"/><path data-k="42" d="M1190.55,262.82v18.49l-14.11,10.17-12.21,8.8-96.89,69.81-12.76,9.19-65.82,47.43-12.47,8.98-81.55,58.76-12.71,9.16-47.83,34.46-6.17,4.45c-1.32.95-2.86,1.41-4.38,1.41-2.32,0-4.62-1.08-6.09-3.11-2.42-3.37-1.66-8.05,1.7-10.47l3.64-2.62,46.67-33.63,12.71-9.16,82.52-59.46,12.44-8.96,66.59-47.98,12.19-8.78,100.41-72.36,12.21-8.79L1190.55,262.82Z"/><path data-k="43" d="M1190.55,681.43v15.42l-35.02,8.43-15,3.61-216.19,52.02-14.64,3.52-163.04,39.23-14.58,3.5-155.46,37.41-13.43,3.23c-.58.14-1.17.21-1.76.21s-1.17-.07-1.75-.21l-1.95-.47-146.12-35.11-7.9-1.9-1.36-.33c-.92-.23-1.79-.62-2.57-1.17l-3.17-2.24-12.43-8.77-131.72-93.01h-.19s-15.49.88-15.49.88l-148.21,8.37-3.94.22c-4.14.21-7.68-2.93-7.91-7.07-.1-1.64.35-3.19,1.18-4.47,1.25-1.95,3.39-3.3,5.88-3.44l14.42-.81,141.69-7.99,14.33-.81c.38-.02.76-.02,1.14.02,1.29.12,2.54.58,3.61,1.34l140.99,99.55,7.3,5.15,6.34,1.53,140.33,33.73,7.5,1.8,7.5-1.8,159.68-38.42,14.58-3.51,164.33-39.54,14.65-3.53,210.97-50.76,18.8-4.52L1190.55,681.43Z"/><path data-k="44" d="M671.56,528.11c-1.1,0-2.22-.24-3.28-.76-3.72-1.81-5.27-6.3-3.46-10.03l66.43-136.35c.35-.72.82-1.39,1.39-1.96l95.78-97.72c2.9-2.95,7.64-3,10.6-.1,2.96,2.9,3.01,7.65.11,10.6l-94.93,96.85-65.89,135.25C677.01,526.56,674.34,528.11,671.56,528.11Z"/><path data-k="45" d="M306.9,407.38c-4.11,0-7.45-3.3-7.5-7.42-.05-4.14,3.27-7.54,7.42-7.58l220.9-2.45h.08c4.11,0,7.45,3.31,7.5,7.42.05,4.14-3.27,7.54-7.42,7.58l-220.9,2.45H306.9Z"/><path data-k="46" d="M561.43,643.63c-1.01,0-2.04-.21-3.02-.64l-93.85-41.4c-3.79-1.67-5.51-6.1-3.84-9.89,1.67-3.79,6.1-5.5,9.89-3.83l93.85,41.4c3.79,1.67,5.51,6.1,3.84,9.89C567.06,641.96,564.31,643.63,561.43,643.63Z"/><path data-k="47" d="M292.5,507.77c-4,0-7.32-3.15-7.49-7.18-.18-4.14,3.03-7.64,7.17-7.81l206.62-8.89c4.13-.19,7.64,3.03,7.82,7.17.18,4.14-3.03,7.64-7.17,7.81l-206.63,8.89C292.71,507.77,292.6,507.77,292.5,507.77Z"/><path data-k="48" d="M140.54,629.4q-.03.17-.06.33c-.05.2-.1.41-.17.61-.05.18-.11.35-.18.52-.07.17-.14.35-.23.52-.08.17-.17.33-.26.49,0,.01,0,.02-.02.03-.09.17-.2.33-.31.49-1.45,2.1-3.79,3.23-6.16,3.23-.19,0-.37,0-.56-.02-.14,0-.28-.03-.42-.05-.11,0-.21-.03-.32-.05-.23-.04-.46-.09-.69-.16,0,.01-.02,0-.03,0-.24-.06-.47-.14-.69-.23-.01,0-.02,0-.03,0-.22-.1-.44-.2-.65-.31-.23-.11-.44-.24-.66-.38-.08-.04-.15-.09-.22-.14l-5.87-4.07-80.35-55.72-12.34-8.55h0s-30.32-21.03-30.32-21.03v-18.26l39.01,27.05,12.33,8.55,77.24,53.56,8.85,6.14s.07.05.1.08q.19.14.39.3c.15.11.29.24.42.37q.13.14.27.27c.45.47.83,1,1.13,1.56q.11.21.21.42c.07.14.13.29.18.43.06.14.12.29.16.44.04.12.07.24.1.36.1.33.16.67.2,1.01.02.14.03.27.04.41Q140.7,628.5,140.54,629.4Z"/><path data-k="49" d="M729.63,0l-5.83,39.15-2.24,15-16.39,110.01-1.54,10.32c-.55,3.72-3.75,6.4-7.41,6.4-.36,0-.74-.03-1.11-.08-4.1-.61-6.92-4.43-6.31-8.53l.73-4.92,16.87-113.2,2.23-15L714.47,0H729.63Z"/><path data-k="50" d="M629.06,446.94c-.49,0-.98-.05-1.47-.14-4.06-.81-6.7-4.75-5.9-8.81l20.16-102.04c.8-4.06,4.74-6.71,8.81-5.9,4.06.8,6.71,4.74,5.9,8.81l-20.15,102.03C635.7,444.47,632.56,446.94,629.06,446.94Z"/><path data-k="51" d="M568.9,636.9c0,.1-.02.2-.04.29-.02.16-.05.31-.08.47-.06.3-.14.6-.25.9-.02.08-.05.15-.08.23-.04.12-.09.25-.15.37-1.24,2.8-3.99,4.47-6.87,4.47-1.01,0-2.04-.21-3.02-.64l-4.48-1.98v46.41l7.83,2.07,7.17-1.26v-51.71C568.92,636.65,568.92,636.78,568.9,636.9ZM766.26,885.97l-1.64-6.9-17.96-75.41-3.47-14.59-26.58-111.62h0s-3.48-14.63-3.48-14.63l-33.65-141.33h0s-.62-2.62-.62-2.62c-.7-2.93-3.08-5.15-6.04-5.66l-5.54-.94-104.46-17.7c-.08-.02-.16-.03-.25-.04l-53.78-9.11-8.11-1.38h-.01l-.29-.05c-.09-.02-.18-.03-.28-.04-.1-.02-.19-.02-.28-.03-.02,0-.03,0-.05,0-.45-.05-.89-.05-1.33,0-2.9.25-5.42,2.19-6.39,4.97-.07.2-.13.4-.19.61-.05.2-.09.41-.13.63-.69,4.08,2.06,7.95,6.14,8.64l.79.13h.07l5.65.97,49.55,8.41v332.23c0,2.06.85,4.03,2.34,5.44l1.46,1.38,68.8,65.22,13.65,12.94c1.42,1.34,3.27,2.06,5.16,2.06.69,0,1.38-.1,2.06-.29l12-3.42,95.79-27.26,5.83-1.66C764.88,893.82,767.19,889.88,766.26,885.97ZM647.4,911.66l-70.78-67.09-7.69-7.29v-326.46l96.49,16.35,32.92,138.26,3.48,14.62,26.79,112.53,3.47,14.58,17.93,75.3L647.4,911.66ZM568.9,636.9c0,.1-.02.2-.04.29-.02.16-.05.31-.08.47-.06.3-.14.6-.25.9-.02.08-.05.15-.08.23-.04.12-.09.25-.15.37-1.24,2.8-3.99,4.47-6.87,4.47-1.01,0-2.04-.21-3.02-.64l-4.48-1.98v46.41l7.83,2.07,7.17-1.26v-51.71C568.92,636.65,568.92,636.78,568.9,636.9Z"/><path data-k="52" d="M471.48,1190.55h-15.36l-12.8-57.99-3.33-15.1-9.01-40.81-3.45-15.63-29.45-133.47-1.3-5.89c-.11-.53-.17-1.07-.17-1.61v-117.36c0-4.14,3.35-7.5,7.5-7.5s7.5,3.36,7.5,7.5v116.54l1.84,8.32,29.68,134.52,3.24,14.69,9.08,41.16,3.33,15.1L471.48,1190.55Z"/><path data-k="53" d="M181.09,0h-11.45l9.44,4.63,104.9,51.5,13.48,6.61,88.07,43.24,13.5,6.62,178.25,87.5,5.58,2.74c.06.03.12.05.18.08q.08.05.15.06c.13.07.28.13.42.18.02.01.04.01.06.02l7.56,2.76,229.05,83.66,9.4,3.43,4.2,4.12,130.92,128.33.44.43c.09.09.18.18.28.26l10.77,9.52,119.49,105.65,10.4,9.19c1.42,1.26,3.2,1.88,4.96,1.88.59,0,1.18-.07,1.75-.21h0l.56-.15c1.23-.4,2.39-1.13,3.31-2.17,2.75-3.11,2.46-7.85-.65-10.59l-3.03-2.68h0l-124.32-109.9-11.52-10.19-1.64-1.45-127.81-125.28-8.77-8.6c-.18-.18-.37-.35-.57-.5l-.03-.03c-.17-.13-.34-.26-.52-.37-.04-.03-.08-.06-.12-.08-.14-.09-.29-.18-.44-.26,0,0,0,0-.02,0-.06-.04-.12-.08-.18-.11-.13-.06-.25-.12-.38-.17-.02,0-.03,0-.05-.02-.09-.05-.19-.08-.29-.12-.03,0-.05-.02-.08-.03l-12.16-4.44-210.54-76.91-18.41-6.72-6.12-2.24-1.94-.95-5.83-2.86-174.72-85.77-13.49-6.62-88.4-43.4-13.48-6.61L203.7,0H181.09Z"/><path data-k="54" d="M1190.55,461.97v18.72l-135.97-101.41-4.41-3.29c-.5-.37-.95-.8-1.34-1.29l-5-6.16-91.91-113.36-10.1-12.46-137.07-169.04-15.83-19.53h-360c-2.11,0-4.12-.89-5.54-2.44l-3.73-4.08L376.11,0h20.32l31.15,34.07,4.64,5.08h360.27c.14,0,.28,0,.42.01.25.01.49.04.74.08.04.01.08.02.12.02.1.02.2.03.3.06,1.66.36,3.16,1.27,4.25,2.6l1.23,1.52,12.38,15.26,144.74,178.52,9.78,12.06,89.57,110.48,3.87,4.77,7.45,5.56L1190.55,461.97Z"/><path data-k="55" d="M716.61,677.44H716.61s-14.79,2.61-14.79,2.61l-132.89,23.41-6.19,1.09c-.44.08-.87.12-1.31.12-.64,0-1.28-.09-1.91-.25l-5.59-1.48-103.22-27.25-14.51-3.83-168.13-44.4-2.11-.56c-4-1.06-6.39-5.16-5.34-9.17,1.06-4,5.16-6.39,9.17-5.33l1.29.34,97.56,25.76,15,3.96,56.94,15.04,14.52,3.83,98.83,26.09,7.83,2.07,7.17-1.26,129.41-22.8,14.79-2.61L716.61,677.44Z"/><path data-k="56" d="M1190.55,515.4v15.55l-77.1,21.1-.55.15h0l-104.87,28.7-4.16,1.14-10.57,6.49-86.35,53h0s-4.21,2.59-4.21,2.59c-.8.49-1.69.83-2.62,1l-7.61,1.34-.84-5.78-6.11-8.23,10.55-1.86,4.64-2.85,79.77-48.97,13.7-8.41,2.71-1.66q.91-.55,1.95-.84l96.9-26.52,17.29-4.73h.01L1190.55,515.4Z"/><polygon data-k="57" points="181.09 0 179.08 4.63 134.58 107.1 128.47 121.17 104.57 176.23 98.57 190.03 83.87 223.9 77.9 237.66 77.89 237.66 28.46 351.52 26.31 356.46 22.11 366.01 0 416.26 0 379 10.38 355.4 12.56 350.45 16.71 340.9 64.13 231.68 70.11 217.92 85.27 183.01 91.26 169.2 115.99 112.25 122.1 98.18 164.73 0 165.59 -1.99 169.64 0 181.09 0"/><path data-k="58" d="M42.45,789.85c-1.02,3.19-3.97,5.22-7.15,5.22-.75,0-1.52-.11-2.28-.35l-5.25-1.67-27.77-8.84v-15.75l31.94,10.17,5.63,1.79C41.52,781.68,43.7,785.9,42.45,789.85Z"/><path data-k="59" d="M188.39,1042.35c-.87,0-1.75-.16-2.61-.48l-146.58-54.47c-3.89-1.44-5.86-5.76-4.42-9.64,1.44-3.88,5.76-5.86,9.64-4.42l146.58,54.47c3.89,1.45,5.86,5.76,4.42,9.65C194.3,1040.48,191.43,1042.35,188.39,1042.35Z"/><path data-k="60" d="M379.31,489.03c2.56,1.19,4.33,3.78,4.33,6.79v148.73c0,4.14-3.36,7.5-7.5,7.5s-7.5-3.36-7.5-7.5v-148.73c0-2.78,1.51-5.2,3.75-6.49L379.31,489.03Z"/><polygon data-k="61" points="1190.55 314.8 1190.55 343.77 1164.23 300.28 1156.43 287.4 1097.78 190.5 1089.96 177.57 1050.52 112.41 1039.74 94.61 982.48 0 1000.02 0 1057.71 95.31 1065.48 108.15 1103.76 171.39 1111.58 184.33 1168.64 278.61 1176.44 291.48 1190.55 314.8"/><path data-k="62" d="M1190.55,132.55v16.44l-78.97,35.34-13.8,6.17-131.33,58.78-8.91,3.99c-.23.1-.46.19-.7.27l-4.92,1.64-104.13,34.61-9.93,3.3h-.01l-1.71.57c-.77.26-1.57.38-2.37.38-1.34,0-2.68-.36-3.85-1.06-1.88-1.13-3.17-3.01-3.54-5.16l-.65-3.78-1.55-8.98-19.92-115.81-2.55-14.79-15.53-90.31-1.07-6.17s-.02-.08-.02-.13l-1.49-8.7L776.86,0h15.22l6.95,40.43.52,3.01,2.23,12.98,2.97,17.26,34.93,202.99,102.14-33.95,9.93-3.3,4.92-2.2,133.29-59.65,13.8-6.18L1190.55,132.55Z"/><path data-k="63" d="M315,0h17.14l-27.41,49.59-7.27,13.15-63.71,115.26-2.66,4.81-4.49,8.51-21.99,41.63-1.9,3.6c-1.34,2.54-3.94,4-6.63,4-1.18,0-2.38-.28-3.5-.87-3.66-1.94-5.06-6.47-3.13-10.14l3.5-6.63,21.33-40.39,3.58-6.78s.05-.08.07-.12l3.54-6.4,62.51-113.09,7.27-13.15L315,0Z"/><polygon data-k="64" points="102.9 0 46.32 44.01 33.97 53.61 0 80.03 0 61.03 21.24 44.51 33.59 34.9 78.47 0 102.9 0"/><path data-k="65" d="M586.16,203.61c-3.49,0-6.62-2.45-7.34-6.01-.83-4.06,1.79-8.02,5.85-8.85l222.71-45.45c4.06-.83,8.02,1.79,8.85,5.85.83,4.06-1.79,8.02-5.85,8.85l-222.71,45.45C587.16,203.56,586.66,203.61,586.16,203.61Z"/><path data-k="66" d="M1190.55,20.15v17.24l-125.07,70.76-7.13,4.03c-1.14.64-2.41.97-3.69.97-.55,0-1.11-.06-1.65-.18l-2.49-.56-238.59-53.71-10.15-2.28-10.93-2.46c-3.04-.69-5.22-3.1-5.74-5.98-.01-.04-.02-.08-.02-.13-.15-.92-.14-1.88.08-2.85.79-3.49,3.89-5.85,7.32-5.85.14,0,.28,0,.42.01.25.01.49.04.74.08.04,0,.08.02.12.02.12.02.25.04.37.07l4.89,1.1,240.71,54.18,13.74,3.09,4.23-2.39L1190.55,20.15Z"/><path data-k="67" d="M1190.55,849.17v15h-259.17l-6.97,1.26-153.99,27.83,60.27,113.37,112.78-10.32,14.96-1.37,82.01-7.5,15.9-1.46,65.66-6.01,15.38-1.41,53.17-4.86v15.06l-55.46,5.07-15.38,1.41-64.27,5.88-15,1.37-79.84,7.31-14.96,1.37-118.17,10.81h-.1s-.28.04-.28.04q-.35.03-.69.03c-2.75,0-5.31-1.51-6.62-3.98l-5.01-9.42-59.58-112.07-2.84-5.35c-1.13-2.12-1.17-4.64-.13-6.8,1.05-2.15,3.06-3.68,5.41-4.1l6.99-1.26,157.62-28.49,7.14-1.29c.44-.08.88-.12,1.33-.12H1190.55Z"/><path data-k="68" d="M439.09,1077.73c-.35,0-.7-.03-1.05-.07l-250.7-35.39c-4.1-.58-6.95-4.37-6.38-8.47.58-4.11,4.37-6.96,8.48-6.38l249.64,35.23,386.26-55.52c4.1-.59,7.9,2.25,8.49,6.35s-2.26,7.91-6.36,8.5l-387.31,55.67C439.8,1077.7,439.45,1077.73,439.09,1077.73Z"/><polygon data-k="69" points="0 1119.43 171.27 1124.5 186.31 1124.95 328.05 1129.15 343.28 1129.6 443.32 1132.56 458.78 1133.02 580.56 1136.63 598.49 1137.16 851.04 1144.64 872.47 1145.27 965.57 1148.03 980.8 1148.48 1040.44 1150.25 1055.44 1150.69 1096.27 1151.9 1111.38 1152.35 1190.55 1154.69 1190.55 1139.69 1113.61 1137.41 1098.51 1136.96 1055.44 1135.69 1040.44 1135.24 978.61 1133.41 963.38 1132.96 857.61 1129.83 836.18 1129.19 589.1 1121.88 571.18 1121.35 455.45 1117.92 439.99 1117.46 346.37 1114.69 331.14 1114.24 187.9 1109.99 172.87 1109.55 0 1104.43 0 1119.43"/><path data-k="70" d="M631.28,1190.55h-17.6l-33.12-53.92-9.38-15.28-35.28-57.46-2.58-4.2c-1.06-1.72-1.38-3.78-.89-5.73l1.22-4.9,30.16-121.51,2.31-9.31c.85-3.41,3.91-5.69,7.27-5.69.6,0,1.21.07,1.82.22,4.02,1,6.47,5.06,5.47,9.09l-1.41,5.69-29.6,119.2-1.93,7.77,4.33,7.05,37.03,60.31,9.39,15.28L631.28,1190.55Z"/><path data-k="71" d="M358.27,1057.29l-1.83,8.84-10.07,48.56-3.09,14.91-12.64,60.95h-15.32l12.73-61.4,3.09-14.91,10.41-50.21,1.43-6.88-5.4-8.82-73.9-120.78-2.2-3.59c-2.16-3.53-1.05-8.15,2.48-10.31,1.22-.75,2.57-1.1,3.91-1.1,2.52,0,4.99,1.27,6.4,3.58l6.99,11.42,75.58,123.49.49.81C358.32,1053.48,358.66,1055.42,358.27,1057.29Z"/><path data-k="72" d="M1105.44,859.38l-1.86,4.79-47.24,121.81-.9,2.32v202.25h-15v-203.66c0-.92.18-1.84.51-2.71l46.55-120.01,3.96-10.21c1.15-2.97,3.99-4.79,6.99-4.79.9,0,1.82.16,2.71.51C1105.03,851.18,1106.94,855.52,1105.44,859.38Z"/></svg>
+      <div id="negItems"></div>
+      <svg id="negX" viewBox="231.6 138.28 369.13 249.48" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <section class="scene" id="barSc" aria-label="Cosa hanno incontrato sui social">
+    <div id="bars">
+      <h2 class="ctitle bTitle fd" id="bTitle">Cosa hanno incontrato sui social?</h2>
+      <div class="bFoot fd" id="bFoot"><p class="src">Fonte: MIMIT, <i>Consumo dei media digitali e comportamenti dei minori</i>, 2024.</p><p class="src">Nota: ragazzi e ragazze di 8-15 anni che usano i social. Sono contati quelli a cui è capitato almeno una volta. La scala arriva al 50%: la strada più lunga corrisponde a un ragazzo su&nbsp;due.</p></div>
+    </div>
+    <div id="single">
+      <h2 class="ctitle bTitle fd" id="sTitle">Contenuti sessuali indesiderati</h2>
+      <div class="bFoot fd" id="sFoot"><p class="src">Fonte: MIMIT, <i>Consumo dei media digitali e comportamenti dei minori</i>, 2024.</p><p class="src">Nota: solo 14-15enni che usano i social (260 intervistati). La domanda non è stata posta ai più piccoli, quindi il dato non è confrontabile con le cinque strade precedenti. La scala del grafico arriva al&nbsp;50%.</p></div>
+    </div>
+    <svg id="morph" aria-hidden="true"></svg>
+  </section>
+  <canvas id="crumpleC" aria-hidden="true"></canvas>
+  <section class="scene" id="phSc" aria-label="Lo smartphone del padre">
+    <div id="phBox">
+      <img id="phImg" src="assets/cellulare-senza-notifiche.png" alt="Lo smartphone del padre">
+      <div id="phScr">
+        <div id="phApps" aria-hidden="true"></div>
+        <div id="phWin"><div id="phCv"><canvas id="phMap" aria-hidden="true"></canvas><div id="phDot" class="pdot pulse"><i class="aura"></i><i></i></div></div></div>
+      </div>
+    </div>
+    <p class="ntext" id="phPhrase">Per ogni paura un’app</p>
+    <div id="phUI" aria-live="polite">
+      <h2 class="ctitle" id="phTitle">Quanti genitori usano questi strumenti?</h2>
+      <div id="phData"><div class="phPct num" id="phPct"></div><p class="phDesc" id="phDesc"></p></div>
+      <div id="phLeg"><span class="app" style="--m:url(assets/app2.png)"></span><span>1 icona = 4 punti percentuali</span></div>
+      <div id="phFoot"><p class="src">Fonte: Censis, <i>Essere genitori oggi</i>, 2026 (dati 2025).</p><p class="src">Nota: genitori con almeno un figlio fino a 15 anni. Ogni icona rappresenta 4 punti percentuali. La rappresentazione grafica è&nbsp;arrotondata.</p></div>
+    </div>
+  </section>
+  <section class="scene" id="radSc" aria-label="Fin dove arriva il controllo?">
+    <div id="radGrad"></div>
+    <svg id="radSvg" aria-hidden="true"><defs><filter id="rBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><g id="radG"></g></svg>
+    <div id="radUI">
+      <h2 class="ctitle" id="radTitle">Fin dove arriva il controllo?</h2>
+      <ul id="radLeg">
+        <li id="rlP"><span class="sw" style="background:#EC708D"></span><div><b>Ritenerlo necessario</b>78,1% ritiene necessario controllare amicizie, studi e interessi dei figli</div></li>
+        <li id="rlY"><span class="sw" style="background:#FFD35E"></span><div><b>Farlo davvero</b>31,6% controlla regolarmente il diario o il cellulare dei figli</div></li>
+      </ul>
+      <div id="radFoot"><p class="src">Fonte: Censis, <i>Essere genitori oggi</i>, 2026 (dati 2025).</p><p class="src">Nota: totale dei genitori intervistati. Il controllo non riguarda solo la vita&nbsp;digitale.</p></div>
+    </div>
+  </section>
+
+
+  <div id="tmUI" aria-live="polite">
+    <h2 class="ctitle" id="tmTitle">Quanto si sentono sicuri online?</h2>
+    <ul id="tmLeg"></ul>
+    <div id="tmFoot"><p class="src">Fonte: MIMIT, <i>Consumo dei media digitali e comportamenti dei minori</i>, 2024.</p><p class="src">Nota: ragazzi e ragazze di 8-15 anni che usano internet (1.002&nbsp;intervistati).</p></div>
+  </div>
+</div>
+<div id="notifs" class="hide" role="status" aria-live="polite"></div>
+
+<main class="steps" id="steps" aria-hidden="true"></main>
+
+<script>
+{
+const L={"landmarks":{"casa":{"x":551.068,"y":1865.0913196,"w":416.676,"h":480.35572563176896},"scuola":{"x":1980,"y":2350,"w":520,"h":341.7547683923706},"nonni":{"x":1778.87328,"y":4420.9541252,"w":222.22719999999998,"h":409.4711076461769}},"houses":[{"x":4862,"y":4720,"w":226},{"x":4606,"y":703,"w":176},{"x":1699,"y":4840,"w":172},{"x":2538,"y":2895,"w":174},{"x":4249,"y":4733,"w":201},{"x":726,"y":3784,"w":185},{"x":188,"y":2338,"w":248},{"x":2704,"y":616,"w":175},{"x":5237,"y":1452,"w":151},{"x":3015,"y":2833,"w":217},{"x":4297,"y":5277,"w":208},{"x":2460,"y":3853,"w":237},{"x":482,"y":5766,"w":224},{"x":3527,"y":1608,"w":222},{"x":2961,"y":3228,"w":138},{"x":2305,"y":1063,"w":145},{"x":4985,"y":3890,"w":160},{"x":1154,"y":465,"w":146},{"x":4285,"y":2211,"w":255},{"x":4689,"y":3462,"w":255},{"x":3122,"y":3731,"w":235},{"x":2462,"y":4792,"w":182},{"x":5245,"y":2319,"w":200},{"x":2225,"y":1557,"w":133},{"x":2087,"y":2918,"w":143},{"x":1585,"y":2930,"w":191},{"x":5323,"y":4026,"w":188},{"x":4939,"y":836,"w":206},{"x":5473,"y":2525,"w":174},{"x":1550,"y":715,"w":186},{"x":1100,"y":4898,"w":134},{"x":3795,"y":4117,"w":131},{"x":3344,"y":5371,"w":193},{"x":4841,"y":5171,"w":174},{"x":147,"y":2523,"w":131},{"x":3311,"y":4319,"w":226},{"x":1736,"y":3444,"w":138},{"x":2288,"y":5074,"w":133},{"x":2391,"y":4392,"w":196},{"x":4665,"y":1824,"w":156},{"x":3138,"y":5360,"w":133},{"x":516,"y":3821,"w":144},{"x":4888,"y":5453,"w":165},{"x":213,"y":5324,"w":132},{"x":5418,"y":3744,"w":140},{"x":537,"y":5338,"w":193},{"x":1233,"y":4354,"w":208},{"x":3168,"y":1474,"w":188},{"x":5575,"y":3119,"w":173},{"x":3089,"y":4949,"w":226},{"x":4566,"y":1492,"w":133},{"x":2830,"y":1793,"w":143},{"x":1090,"y":5703,"w":148},{"x":1231,"y":2314,"w":168},{"x":156,"y":3434,"w":217},{"x":2458,"y":594,"w":226},{"x":1857,"y":5745,"w":169},{"x":3583,"y":5296,"w":138},{"x":1472,"y":4335,"w":202},{"x":3199,"y":689,"w":141},{"x":5487,"y":1900,"w":168},{"x":3194,"y":3143,"w":136},{"x":1909,"y":3488,"w":142},{"x":4709,"y":2481,"w":131},{"x":1319,"y":3913,"w":149},{"x":5196,"y":338,"w":151},{"x":4572,"y":295,"w":139},{"x":1089,"y":3004,"w":173},{"x":2538,"y":5760,"w":133},{"x":5291,"y":3034,"w":137}],"trees":[{"x":501,"y":331,"h":186,"t":5,"park":0},{"x":894,"y":546,"h":174,"t":4,"park":0},{"x":3648,"y":641,"h":191,"t":4,"park":0},{"x":1704,"y":676,"h":192,"t":2,"park":0},{"x":5535,"y":692,"h":178,"t":1,"park":0},{"x":1380,"y":825,"h":229,"t":3,"park":0},{"x":1661,"y":1776,"h":205,"t":5,"park":0},{"x":3408,"y":2507,"h":191,"t":3,"park":1},{"x":3356,"y":2593,"h":186,"t":3,"park":1},{"x":3480,"y":2610,"h":229,"t":2,"park":1},{"x":3648,"y":2610,"h":196,"t":5,"park":1},{"x":4851,"y":2684,"h":171,"t":3,"park":0},{"x":3408,"y":2697,"h":234,"t":1,"park":1},{"x":3524,"y":2702,"h":237,"t":3,"park":1},{"x":3712,"y":2711,"h":191,"t":4,"park":1},{"x":3832,"y":2714,"h":180,"t":5,"park":1},{"x":3616,"y":2726,"h":188,"t":4,"park":1},{"x":3780,"y":2797,"h":195,"t":4,"park":1},{"x":3912,"y":2799,"h":182,"t":4,"park":1},{"x":3836,"y":2882,"h":229,"t":5,"park":1},{"x":3736,"y":2884,"h":224,"t":2,"park":1},{"x":4016,"y":2901,"h":234,"t":1,"park":1},{"x":2830,"y":3080,"h":185,"t":2,"park":0},{"x":4256,"y":3193,"h":186,"t":2,"park":1},{"x":3488,"y":3261,"h":234,"t":2,"park":1},{"x":3690,"y":3300,"h":330,"t":1,"park":1,"special":1},{"x":4030,"y":3300,"h":330,"t":3,"park":1,"special":1},{"x":4260,"y":3302,"h":189,"t":3,"park":1},{"x":4894,"y":3304,"h":221,"t":4,"park":0},{"x":3860,"y":3330,"h":330,"t":2,"park":1,"special":1},{"x":4268,"y":3401,"h":226,"t":2,"park":1},{"x":1464,"y":3408,"h":172,"t":2,"park":0},{"x":4340,"y":3465,"h":186,"t":3,"park":1},{"x":5022,"y":3475,"h":210,"t":4,"park":0},{"x":1545,"y":3508,"h":189,"t":1,"park":0},{"x":4256,"y":3530,"h":221,"t":4,"park":1},{"x":3584,"y":3599,"h":191,"t":2,"park":1},{"x":3940,"y":3619,"h":223,"t":3,"park":1},{"x":4208,"y":3629,"h":242,"t":1,"park":1},{"x":1760,"y":3658,"h":173,"t":1,"park":0},{"x":4308,"y":3660,"h":216,"t":5,"park":1},{"x":2202,"y":3664,"h":191,"t":3,"park":0},{"x":3752,"y":3668,"h":200,"t":4,"park":1},{"x":4108,"y":3675,"h":183,"t":3,"park":1},{"x":4016,"y":3702,"h":221,"t":4,"park":1},{"x":3640,"y":3724,"h":216,"t":4,"park":1},{"x":3872,"y":3742,"h":245,"t":5,"park":1},{"x":3776,"y":3761,"h":234,"t":2,"park":1},{"x":3684,"y":3810,"h":189,"t":2,"park":1},{"x":2839,"y":3970,"h":198,"t":2,"park":0},{"x":4230,"y":4142,"h":209,"t":2,"park":0},{"x":3064,"y":4316,"h":203,"t":2,"park":0},{"x":4049,"y":4567,"h":210,"t":4,"park":0},{"x":4421,"y":4708,"h":210,"t":1,"park":0},{"x":3686,"y":4913,"h":178,"t":3,"park":0},{"x":5297,"y":5197,"h":235,"t":2,"park":0},{"x":388,"y":5281,"h":227,"t":2,"park":0},{"x":156,"y":5740,"h":189,"t":4,"park":0}],"routes":{"r1":[[551,1853],[400,2004],[620,2212],[816,2364],[836,2420],[888,2444],[1252,2776],[1308,2800],[1204,3396],[1264,3416],[1848,3828],[1916,3900],[1964,3908],[1964,4476],[1780,4480],[1779,4409]],"r2":[[1779,4409],[1780,4480],[1964,4476],[1960,3896],[2156,3252],[2732,3392],[3400,3284],[3408,3212],[3340,2908],[3480,2930]],"r3":[[3480,2930],[3660,3120],[3820,3390]],"r4":[[3820,3390],[3500,3330],[3260,3304],[2732,3392],[2180,3260],[1824,3148],[1284,3024],[1308,2800],[1252,2776],[888,2444],[836,2420],[816,2364],[620,2212],[400,2004],[551,1853]],"r5":[[551,1853],[400,2004],[620,2212],[816,2364],[836,2420],[888,2444],[1252,2776],[1300,2796],[1324,2776],[1396,2440],[1980,2416],[1980,2338]]},"meet":[3480,2930],"trees3":[3860,3330],"friend":{"house":62,"split":1869,"spur":[[1990,3200],[1909,3473]]},"bushes":[{"x":4116,"y":3076,"h":95},{"x":3747,"y":3010,"h":95}]};
+const CP={"W":351,"H":1359,"thrY":583,"cells":[{"a":24019,"x":175.19746867063574,"y":1270.077313793247},{"a":23314,"x":173.6891996225444,"y":1104.6056875697006},{"a":26038,"x":91.90890237345418,"y":934.7913818265612},{"a":24788,"x":262.01690334032594,"y":933.8632402775537},{"a":24544,"x":177.00729302477183,"y":764.1958523468057},{"a":25438,"x":91.80077050082554,"y":594.714757449485},{"a":23524,"x":261.7751657881313,"y":595.8918551266792},{"a":24067,"x":176.76677608343374,"y":427.7275106992978},{"a":24310,"x":88.51851090086384,"y":260.15359934183465},{"a":25242,"x":258.6985975754695,"y":259.8022739877981},{"a":39135,"x":176.06837868915292,"y":100.86326817426855}]};
+
+/* ---------- dati ---------- */
+// colori dei profili: Discreto giallo, Apprensivo petrolio, Fatalista rosa, Altre marrone
+const CATS=[
+  {k:'discreto',n:'Discreto',img:'apprensivo',vi:'casetta-4'},
+  {k:'apprensivo',n:'Apprensivo',img:'altre-risposte',vi:'casetta-3'},
+  {k:'fatalista',n:'Fatalista',img:'discreto',vi:'casetta-1'},
+  {k:'altre',n:'Altre risposte',img:'fatalista',vi:'casetta-2'}];
+const COUNTS={2025:[60,15,3,22],2002:[29,34,4,33]};
+const PCT={2025:['60%','14,8%','3,4%','21,8%'],2002:['29,3%','34,1%','3,6%','33%']};
+const WTITLE={2025:'Che genitori siamo',2002:'Che genitori eravamo'};
+const DOORS=[
+  {n:10,age:'Entro 10 anni',v:46.4,bc:'#5F4331',op:'#D9C3B0',w:377,h:709},
+  {n:11,age:'Entro 11 anni',v:68.4,bc:'#E9B530',op:'#FFF0C4',w:388,h:717},
+  {n:12,age:'Entro 12 anni',v:90.4,bc:'#56868C',op:'#CFE0E2',w:381,h:708},
+  {n:14,age:'Entro 14 anni',v:100,bc:'#EC708D',op:'#FAD3DD',w:380,h:708}];
+const AGES=[
+  {age:'11 anni',tree:'albero-11-anni',m:'maschio-1',f:'femmina-1',mv:'41,9%',fv:'43,8%',mn:42,fn:44},
+  {age:'13 anni',tree:'albero-13-anni',m:'maschio-2',f:'femmina-2',mv:'36,6%',fv:'50,6%',mn:37,fn:51},
+  {age:'15 anni',tree:'albero-15-anni',m:'maschio-3',f:'femmina-3',mv:'33,2%',fv:'51,5%',mn:33,fn:52}];
+const TEXT={dep:'Marta è uscita di casa.',mid:'Marta è in movimento verso la casa dei nonni.',arrA:'Marta è arrivata a casa dei nonni.',arr:'Marta è arrivata dai nonni.',
+  ldep:'Marta ha lasciato casa dei nonni.',lmov:'Marta è in movimento.',lpark:'Marta è arrivata al parco.',linp:'Marta si sta spostando all’interno del parco.',lexit:'Marta ha lasciato il parco.',lmov2:'Marta è in movimento.',lhome:'Marta è arrivata a casa.',loff:'Marta ha spento il cellulare.'};
+const EV1={fatalista:['arr'],discreto:['dep','arr'],apprensivo:['dep','mid','arrA']};
+const EV2={fatalista:['lhome','loff'],discreto:['lpark','lhome','loff'],apprensivo:['ldep','lmov','lpark','linp','lexit','lmov2','lhome','loff']};
+const NARR={sai:'Sai dove si trova. Sai come si&nbsp;sente?',mappaNarr:'La mappa racconta dove sei, ma non quello che&nbsp;vivi.',stretta:'Più crescono, più la strada si fa&nbsp;stretta.',fine:'Ecco le strade che nessuna app&nbsp;segna',ogni:'Ogni casa ha dato la sua&nbsp;risposta.',question:'Ma cosa significa lasciare spazio oggi che possiamo sapere sempre dove sono i nostri&nbsp;figli?',tragitto:'Il primo tragitto senza di te, o&nbsp;quasi.',regole:'Stesso parco, stessa età. Regole&nbsp;diverse.',pausa:'Possiamo dire di sì. Ma loro sono in grado di mettere in pausa il&nbsp;digitale?',ritrovaNarr:'La mappa la ritrova. Noi?',controllare:'Controllare cosa, esattamente?'};
+const CH3=['acceso','scuola','sai','tmZoom','tmBuild','sezionata','banco','righello','ritorno','segnale','crumple','mappaNarr','strade','strisce','barre','stretta','singola','fine'];
+const DIGI=['mappaNarr','stretta','fine'];
+const CH4=['ritrova','ritrovaNarr','riappare','telefono','apps43','apps55','riapri','controllare','arrivata','amiche','radarT','radar1','radar2','radar3','radarEnd','casa4','spenta'];
+const HW=3992,HH=3812,MW=5788,MH=5798,BASEW=200,HASP=315/282;
+const PIMG={w:833,h:1641,boxes:{alta:[88,852,676,191],centrale:[95,1088,664,191],bassa:[95,1324,664,191]}};
+const PH={x:2957,y:3600,h:205};PH.w=PH.h*PIMG.w/PIMG.h;
+// alberi: tipi della mappa → asset. 1,2,5 = permanenti; 3,4 = stagionali
+const TREE_IMG={1:'albero-standard-2',5:'albero-standard-1'};
+const AR={'albero-standard-1':403/480,'albero-standard-2':226/484,'albero-autunnale-3':152/491,'albero-primavera-1':185/380,'albero-primavera-2':298/335,'albero-primavera-3':226/396,'albero-autunnale-1':183/499,'albero-autunnale-2':262/487,'albero-inverno-1':223/349,'albero-inverno-2':253/345,'albero-inverno-3':199/344,'cespuglio':286/170};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SP=RM?.2:1;
+
+/* ---------- stato ---------- */
+let profile=null, year=2025, cur=0, target=0, running=false, runId=0, dirty=false;
+let assign=null, ev=[];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const vw=()=>innerWidth, vh=()=>innerHeight;
+const isMobile=()=>vw()<=760;
+const MX=()=>vw()*(isMobile()?.15:.10);
+let STEPS=[];
+function buildSteps(){STEPS=['cover','house','phone','ask','ogni','question','map','tragitto','walk1','doors','doorsOpen','mapback','walk2','regole','campana','turn1','turn2','parco','pausa','leaves','age11','age13','age15'].concat(isMobile()?['leavesAll']:[],['together','home','salotto','bedroom','winter'],CH3,CH4)}
+buildSteps();
+const SI=n=>STEPS.indexOf(n);
+
+/* ---------- animazione ---------- */
+const ABORT={};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+const sine=t=>-(Math.cos(Math.PI*t)-1)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));
+function tween(ms,fn,e=ease){const id=runId;ms*=SP;const p=new Promise((res,rej)=>{const t0=performance.now();const f=now=>{if(id!==runId)return rej(ABORT);const t=Math.max(0,Math.min(1,(now-t0)/ms));fn(e(t),t);t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});p.catch(()=>{});return p}
+function wait(ms){const id=runId;const p=new Promise((res,rej)=>setTimeout(()=>id!==runId?rej(ABORT):res(),ms*SP));p.catch(()=>{});return p}
+function instant(el){el.classList.add('notrans');void el.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('notrans')))}
+function scene(id,on){const s=$(id);s.classList.toggle('on',on);s.toggleAttribute('inert',!on)}
+
+/* ---------- camere ---------- */
+function cam(el,W,H,cover){return{el,s:1,cx:0,cy:0,onSet:null,
+  set(c){Object.assign(this,c);if(cover&&!this.free){const smin=Math.max(vw()/W,vh()/H);if(this.s<smin)this.s=smin;const hw=vw()/this.s/2,hh=vh()/this.s/2;this.cx=clamp(this.cx,hw,W-hw);this.cy=clamp(this.cy,hh,H-hh)}
+    const tx=vw()/2-this.cx*this.s,ty=vh()/2-this.cy*this.s;el.style.transform=`translate(${tx}px,${ty}px) scale(${this.s})`;if(this.onSet)this.onSet()},
+  to(x,y){return{x:vw()/2+(x-this.cx)*this.s,y:vh()/2+(y-this.cy)*this.s}},
+  go(c,ms,e){const a={s:this.s,cx:this.cx,cy:this.cy};return tween(ms,t=>this.set({s:a.s*Math.pow(c.s/a.s,t),cx:lerp(a.cx,c.cx,t),cy:lerp(a.cy,c.cy,t)}),e)}}}
+const hc=cam($('#houseWorld'),HW,HH,false), mc=cam($('#mapWorld'),MW,MH,true);
+function fit(x,y,w,h,aw,ah,oy=0){const s=Math.min(aw/w,ah/h);return{s,cx:x+w/2,cy:y+h/2-oy/s}}
+function houseOver(){const p=isMobile()?14:48;return fit(0,0,HW,HH,vw()-2*p,vh()-2*p)}
+function sofaCam(){const p=isMobile()?10:40;return fit(2280,3150,1450,640,vw()-2*p,vh()-2*p)}
+// telefono: altezza e centro sullo schermo
+function phoneBox(where){const mob=isMobile();let h;
+  if(mob)h=Math.min(vh()*.6,(vw()*.72)/(PIMG.w/PIMG.h));else h=Math.min(vh()*.76,(vw()*.34)/(PIMG.w/PIMG.h));
+  const w=h*PIMG.w/PIMG.h;let x,y;
+  if(where==='center'){x=vw()/2;y=vh()/2}
+  else if(mob){x=vw()/2;y=vh()-h/2-Math.max(14,vh()*.03)}
+  else{x=vw()-MX()-w/2;y=vh()/2}
+  return{h,w,x,y}}
+function phoneCam(where){const b=phoneBox(where);const s=b.h/PH.h;return{s,cx:PH.x-(b.x-vw()/2)/s,cy:PH.y-PH.h/2-(b.y-vh()/2)/s}}
+function salottoCam(){const p=isMobile()?10:40;return isMobile()?fit(330,2760,2700,1052,vw()-2*p,vh()-2*p-170,90):fit(40,2700,3912,1112,vw()-2*p,vh()-2*p)}
+function bedroomCam(){const p=isMobile()?10:40;return isMobile()?fit(150,760,3700,940,vw()-2*p,vh()-2*p):fit(0,740,3992,960,vw()-2*p,vh()-2*p)}
+// mappa
+function mScale(){return isMobile()?vw()/1900:Math.max(vw()/4700,vh()/3300)}
+function mFocus(x,y,s){s=s||mScale();const topPad=isMobile()?150/s:0;return{s,cx:x,cy:y-topPad/2}}
+function mapWide(){if(!isMobile())return mFocus(2500,3050);const s=vh()/MH;return mFocus(2050,MH/2,s)}
+function mapFinal(){return isMobile()?mapWide():{s:Math.max(vw()/MW,vh()/MH)*1.02,cx:MW/2,cy:MH/2}}
+const LM=L.landmarks;
+const FOCUS={map:[isMobile()?1150:2600,2960],casa:[LM.casa.x+(isMobile()?250:0),LM.casa.y],nonni:[LM.nonni.x,LM.nonni.y-200],meet:L.meet,trees3:L.trees3};
+function mapOverview(){const p=FOCUS.map;return mFocus(p[0],p[1],mScale()*(isMobile()?1:.9))}
+function mapNonniZoom(){const s=mScale()*3;return{s,cx:LM.nonni.x,cy:LM.nonni.y-LM.nonni.h/2}}
+function parkZoom(){return{s:mScale()*3.2,cx:L.trees3[0]-150,cy:L.trees3[1]-250}}
+function casaZoom(){const s=Math.min(vw()/(LM.casa.w*2.2),vh()/(LM.casa.h*2.2));return{s,cx:LM.casa.x,cy:LM.casa.y-LM.casa.h/2}}
+let ux=0; // trascinamento orizzontale su mobile (unità mappa)
+
+/* ---------- copertina: posizione dell'aura sul punto del ? ---------- */
+function placeAura(){const q=$('#qm');const cs=getComputedStyle(q);const fs=parseFloat(cs.fontSize);const c=document.createElement('canvas');const W=Math.ceil(fs*1.2),H=Math.ceil(fs*1.6);c.width=W;c.height=H;const g=c.getContext('2d');g.font=`700 ${fs}px ${cs.fontFamily}`;g.textBaseline='alphabetic';g.fillStyle='#000';const base=Math.round(H*.8);g.fillText('?',fs*.05,base);
+  const d=g.getImageData(0,0,W,H).data;let rows=[];for(let y=0;y<H;y++){let n=0,sx=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>128){n++;sx+=x}rows.push([n,sx])}
+  // il punto è il blocco più basso separato da righe vuote
+  let y1=H-1;while(y1>0&&rows[y1][0]===0)y1--;let y0=y1;while(y0>0&&rows[y0-1][0]>0)y0--;let n=0,sx=0;for(let y=y0;y<=y1;y++){n+=rows[y][0];sx+=rows[y][1]}
+  if(!n)return;const cx=sx/n-fs*.05,cy=(y0+y1)/2-base;const r=q.getBoundingClientRect();
+  // posizione relativa allo span: baseline del testo
+  const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';q.appendChild(probe);const pb=probe.getBoundingClientRect();probe.remove();
+  q.style.setProperty('--ax',(cx)+'px');q.style.setProperty('--ay',(pb.top-r.top+cy)+'px');q.style.setProperty('--ad',(y1-y0)*1.02+'px')}
+
+/* ---------- casa e telefono ---------- */
+const phone=$('#phone');
+Object.assign(phone.style,{left:PH.x-PH.w/2+'px',top:PH.y-PH.h+'px',width:PH.w+'px',height:PH.h+'px'});
+function phoneRot(close){phone.style.transform=close?'rotate(0deg)':'rotate(-8deg)'}
+$$('.ans').forEach(b=>{const bx=PIMG.boxes[b.dataset.b];Object.assign(b.style,{left:bx[0]/PIMG.w*100+'%',top:bx[1]/PIMG.h*100+'%',width:bx[2]/PIMG.w*100+'%',height:bx[3]/PIMG.h*100+'%'});b.querySelector('.tint').style.setProperty('--shape',`url(assets/notifica-${b.dataset.b}-pieno.png)`)});
+let uiSync=false;
+function placePhoneUI(){const ui=$('#phoneUI');const p=hc.to(PH.x-PH.w/2,PH.y-PH.h);const w=PH.w*hc.s,h=PH.h*hc.s;Object.assign(ui.style,{left:p.x+'px',top:p.y+'px',width:w+'px',height:h+'px'});
+  $('#ptime').style.fontSize=h*.142+'px';$('#pdate').style.fontSize=Math.max(12,h*.026)+'px';
+  const fs=Math.max(10.5,Math.min(16,h*.0205));$$('.ans .tx').forEach(b=>b.style.fontSize=fs+'px')}
+hc.onSet=()=>{if(uiSync)placePhoneUI()};
+function placeTexts(){const mob=isMobile();const b=phoneBox('side');const mx=MX();
+  [$('#phrase0'),$('#q1')].forEach(el=>{if(mob){Object.assign(el.style,{left:mx+'px',right:mx+'px',top:Math.max(26,vh()*.06)+'px',bottom:'auto',width:'auto',fontSize:''})}
+    else{const w=b.x-b.w/2-mx-vw()*.05;Object.assign(el.style,{left:mx+'px',right:'auto',width:w+'px',top:'auto',bottom:Math.max(48,vh()*.1)+'px',fontSize:Math.min(vw()*.064,vh()*.105,w/6.2)+'px'})}})}
+(function clock(){const d=new Date();const hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');$('#ptime').textContent=hh+':'+mm;const h=d.getHours();
+  $('#pdate').textContent=h>=6&&h<12?'una mattina di primavera':h>=12&&h<18?'un pomeriggio di primavera':h>=18?'una sera di primavera':'una notte di primavera'})();
+$$('.ans').forEach(b=>b.addEventListener('click',()=>{profile=b.dataset.p;$$('.ans').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.step.locked').forEach(s=>s.classList.remove('locked'));$('#hint2').classList.add('on')}));
+// salotto al piano terra: il puntino si spegne in SALOTTO e lì si riaccende nel capitolo successivo
+const DOOR_H=[590,3640],SALOTTO=[2470,3640];
+const KPATH=[DOOR_H,SALOTTO];
+function setMdotH(p,on){const n=KPATH.length-1;const f=Math.min(n-1e-6,p*n),i=Math.floor(f),t=f-i;const x=lerp(KPATH[i][0],KPATH[i+1][0],t),y=lerp(KPATH[i][1],KPATH[i+1][1],t);const d=$('#mdotH');d.style.left=x+'px';d.style.top=y+'px';d.style.opacity=on?1:0}
+// stati: 0 nascosta, 1 panoramica, 2 telefono (frase), 3 domanda, 4 salotto, 5 camera adolescente, 6 salotto (adolescente, capitolo 3)
+function setHouse(state){
+  const h=$('#house');scene('#house',state>0);
+  const ph=state===2||state===3;
+  $('#houseImg').style.opacity=ph?0:1;$('#houseAdo').style.opacity=state>=5?1:0;
+  phone.style.opacity=state>=4?0:1;phoneRot(ph);
+  uiSync=ph;$('#phoneUI').classList.toggle('on',ph);
+  $('#phrase0').classList.toggle('on',state===2);$('#q1').classList.toggle('on',state===3);
+  $$('.ans').forEach(b=>b.classList.toggle('in',state===3));
+  $('#hint2').style.display=state===3?'':'none';
+  placeTexts();
+  hc.set(ph?phoneCam('side'):state===4||state===6?salottoCam():state===5?bedroomCam():houseOver());if(state>=7){setHouse4(state);return}if(ph)placePhoneUI();
+  if(state!==4)setMdotH(0,false);else{setMdotH(1,false)}}
+
+/* ---------- frasi narrative ---------- */
+function setNarr(key,clear,digi){const n=$('#narr');if(key){$('#narrT').innerHTML=NARR[key];n.dataset.k=key;n.classList.toggle('digi',!!digi)}n.classList.toggle('on',!!key);n.classList.toggle('clear',!!clear)}
+
+/* ---------- waffle ---------- */
+const cellsEl=$('#cells');const cells=[];
+for(let i=0;i<100;i++){const d=document.createElement('div');d.className='cell';d.innerHTML=CATS.map(c=>`<img src="assets/${c.img}.png" alt="">`).join('')+'<img class="vi" alt="">';cellsEl.appendChild(d);cells.push({el:d,imgs:[...d.children],cat:-1,x:0,y:0,k:1})}
+function catOf(y,i){const c=COUNTS[y];let a=0;for(let j=0;j<4;j++){a+=c[j];if(i<a)return j}return 3}
+let G={};
+function gridSize(){const gb=$('#gridBox');gb.style.height='';const mob=isMobile();const r=gb.getBoundingClientRect();const cols=mob?10:20,rows=mob?10:5;const pw=Math.min(r.width/cols,mob?60:70,(r.height||9999)/rows/(HASP*1.03));gb.style.height=pw*HASP*1.03*rows+'px'}
+function layoutWaffle(){const r=$('#gridBox').getBoundingClientRect();const mob=isMobile();const cols=mob?10:20,rows=mob?10:5;
+  let pw=r.width/cols,ph=r.height/rows;if(ph<pw*HASP*1.03)pw=ph/(HASP*1.03);else ph=pw*HASP*1.03;
+  const cw=pw*.86,ch=cw*HASP;const gw=pw*cols,gh=ph*rows;const ox=r.left+(r.width-gw)/2,oy=r.top+(r.height-gh)/2;
+  G={cw,ch,pw,ph,ox,oy,gw,gh,cx:ox+gw/2,cy:oy+gh/2};
+  cells.forEach((c,i)=>{const col=mob?i%10:Math.floor(i/5),row=mob?Math.floor(i/10):i%5;c.gx=ox+col*pw+(pw-cw)/2;c.gy=oy+row*ph+(ph-ch)/2;c.el.style.width=cw+'px';c.el.style.height=ch+'px'})}
+function cellPos(c,x,y,k,op){c.x=x;c.y=y;c.k=k;c.el.style.transform=`translate(${x}px,${y}px) scale(${k})`;if(op!==undefined)c.el.style.opacity=op}
+function setCats(y,anim){cells.forEach((c,i)=>{const k=catOf(y,i);if(k===c.cat)return;c.cat=k;const d=anim?i*16:0;c.imgs.forEach((im,j)=>{if(j<4){im.style.setProperty('--d',d+'ms');im.classList.toggle('on',j===k)}})})}
+$('#legend').innerHTML=CATS.map((c,j)=>`<li><img src="assets/${c.img}.png" alt=""><span>${c.n}</span><b data-j="${j}">${PCT[year][j]}</b></li>`).join('');
+function setYear(y,anim){year=y;$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y==y));setCats(y,anim);
+  const t=$('#wtitle'),bs=$$('#legend b');if(!anim){t.textContent=WTITLE[y];bs.forEach(b=>b.textContent=PCT[y][+b.dataset.j]);return}
+  t.style.opacity=0;bs.forEach(b=>b.style.opacity=0);setTimeout(()=>{t.textContent=WTITLE[year];bs.forEach(b=>{b.textContent=PCT[year][+b.dataset.j];b.style.opacity=1});t.style.opacity=1},350)}
+$$('.seg button').forEach(b=>b.addEventListener('click',()=>{if(+b.dataset.y!==year)setYear(+b.dataset.y,true)}));
+function setWaffle(state){ // 0 nascosto, 1 griglia, 2 case fantasma (domanda)
+  const w=$('#waffle');scene('#waffle',state>0);
+  $('#wbg').style.opacity=1;$('#wui').classList.toggle('fade',state===2);
+  if(state>0){gridSize();layoutWaffle();setCats(year,false);cells.forEach(c=>{c.imgs.forEach(im=>{im.style.opacity='';im.style.transition=''});c.imgs[4].classList.remove('on');c.imgs.slice(0,4).forEach((im,j)=>im.classList.toggle('on',j===c.cat));cellPos(c,c.gx,c.gy,1,state===2?.07:1)});cellsEl.style.display=''}
+  else cellsEl.style.display='none'}
+
+/* ---------- mappa ---------- */
+const items=$('#mapItems');
+const wh=L.houses.map((h,i)=>{const im=document.createElement('img');im.className='wh';im.alt='';const hh=BASEW*HASP;Object.assign(im.style,{left:h.x-BASEW/2+'px',top:h.y-hh+'px',width:BASEW+'px',height:hh+'px',zIndex:Math.round(h.y)});im.src='assets/casetta-'+(i%4+1)+'.png';items.appendChild(im);return im});
+// alberi con stagioni
+const seasonal=[];let sIdx=0;
+const treeBoxes=[];
+L.trees.forEach((t,i)=>{const d=document.createElement('div');d.className='tree';const fixed=TREE_IMG[t.t];
+  let srcs;if(fixed)srcs=[fixed];else{const j=sIdx++;srcs=['albero-primavera-'+(j%3+1),t.t===2?'albero-autunnale-3':t.t===3?'albero-autunnale-1':'albero-autunnale-2','albero-inverno-'+((j+1)%3+1)]}
+  const w=Math.max(...srcs.map(s=>t.h*AR[s]));Object.assign(d.style,{position:'absolute',left:t.x-w/2+'px',top:t.y-t.h+'px',width:w+'px',height:t.h+'px',zIndex:Math.round(t.y)});
+  d.innerHTML=srcs.map((s,k)=>`<img class="${srcs.length>1?'s':''}" src="assets/${s}.png" alt="">`).join('');
+  d.style.setProperty('--d',(t.park?i*18:400+i*10)+'ms');items.appendChild(d);treeBoxes.push([t.x-w/2,t.y-t.h,w,t.h]);
+  if(srcs.length>1)seasonal.push([...d.children])});
+(L.bushes||[]).forEach((b,i)=>{const d=document.createElement('div');d.className='tree';const w=b.h*AR.cespuglio;Object.assign(d.style,{position:'absolute',left:b.x-w/2+'px',top:b.y-b.h+'px',width:w+'px',height:b.h+'px',zIndex:Math.round(b.y)});d.innerHTML='<img src="assets/cespuglio.png" alt="">';d.style.setProperty('--d',(300+i*40)+'ms');items.appendChild(d);treeBoxes.push([b.x-w/2,b.y-b.h,w,b.h])});
+let season=0; // 0 primavera, 1 autunno, 2 inverno (valore continuo durante i passaggi)
+function setSeason(v){season=v;seasonal.forEach(([a,b,c])=>{const w0=clamp(1-v,0,1),w1=v<=1?clamp(v,0,1):clamp(2-v,0,1),w2=clamp(v-1,0,1);a.style.opacity=w0;b.style.opacity=w1;c.style.opacity=w2})}
+const LMI={casa:['casa-marta','Casa'],scuola:['scuola','Scuola'],nonni:['casa-nonni','Nonni']};
+Object.entries(LM).forEach(([k,o],i)=>{const im=document.createElement('img');im.className='lm';im.alt=LMI[k][1];im.src='assets/'+LMI[k][0]+'.png';Object.assign(im.style,{left:o.x-o.w/2+'px',top:o.y-o.h+'px',width:o.w+'px',height:o.h+'px',zIndex:Math.round(o.y)});im.style.setProperty('--d',i*140+'ms');items.appendChild(im)});
+// etichette: scelgono il lato libero da case, alberi ed edifici
+const obst=[...L.houses.map(h=>{const w=h.w,hh=w*HASP;return[h.x-w/2,h.y-hh,w,hh]}),...treeBoxes,...Object.values(LM).map(o=>[o.x-o.w/2,o.y-o.h,o.w,o.h])];
+const labs=[];function label(t,cands,cls){const d=document.createElement('div');d.className='lab '+(cls||'');d.textContent=t;items.appendChild(d);labs.push({d,cands,park:!!cls})}
+function overlapArea(a,b){const x=Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0])),y=Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));return x*y}
+function placeLabs(){labs.forEach(({d,cands,park})=>{const w=d.offsetWidth,h=d.offsetHeight*.8;let best=null;
+  cands.forEach(([x,y,al],ci)=>{const r=[al==='c'?x-w/2:al==='r'?x-w:x,y-h/2,w,h];let o=0;obst.forEach(b=>o+=overlapArea(r,b));o+=ci*50;if(!best||o<best.o)best={o,r}});
+  d.style.left=best.r[0]+'px';d.style.top=best.r[1]-h*.1+'px'})}
+{const c=LM.casa,s=LM.scuola,n=LM.nonni;
+  label('Casa',[[c.x+c.w/2+30,c.y-c.h*.5,'l'],[c.x-c.w/2-30,c.y-c.h*.5,'r'],[c.x,c.y-c.h-90,'c'],[c.x,c.y+100,'c']]);
+  label('Scuola',[[s.x,s.y-s.h-90,'c'],[s.x+s.w/2+30,s.y-s.h*.5,'l'],[s.x-s.w/2-30,s.y-s.h*.5,'r'],[s.x,s.y+100,'c']]);
+  label('Nonni',[[n.x-n.w/2-36,n.y-n.h*.55,'r'],[n.x+n.w/2+36,n.y-n.h*.55,'l'],[n.x,n.y-n.h-90,'c'],[n.x,n.y+100,'c'],[n.x-n.w/2-36,n.y-n.h-60,'r'],[n.x+n.w/2+36,n.y-n.h-60,'l']]);
+  label('Parco',[[3720,2620,'c']],'plab onpark')}
+// percorsi
+function mkLeg(P,draw=true){const seg=[0];for(let i=1;i<P.length;i++)seg.push(seg[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));let p=null;
+  if(draw){p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M'+P.map(q=>q.join(' ')).join(' L'));p.setAttribute('fill','none');p.setAttribute('stroke','#EC708D');p.setAttribute('stroke-width','24');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');p.style.strokeDasharray=seg[seg.length-1];p.style.strokeDashoffset=seg[seg.length-1];p.style.opacity=0;$('#legs').appendChild(p)}
+  return{P,seg,len:seg[seg.length-1],path:p,at(d){d=Math.max(0,Math.min(this.len,d));let i=1;while(i<seg.length-1&&seg[i]<d)i++;const t=(d-seg[i-1])/((seg[i]-seg[i-1])||1);return[lerp(P[i-1][0],P[i][0],t),lerp(P[i-1][1],P[i][1],t)]}}}
+const R=L.routes;
+const LEG={r1:mkLeg(R.r1),r2:mkLeg(R.r2),r3:mkLeg(R.r3),r4:mkLeg(R.r4)};
+const SPLIT=L.friend.split;
+const FH=L.houses[L.friend.house];const FHOME=[FH.x,FH.y-14];
+const SPUR=mkLeg(L.friend.spur,false);
+// percorso dell'amica: dalla sua casa al parco
+const FOUT=mkLeg([FHOME,L.friend.spur[0],[2156,3252],[2732,3392],[3400,3284],[3408,3212],[3340,2908],L.meet],false);
+const FOFF=[115,35];
+// punto d'incontro lungo la strada, prima del parco (sul tracciato r2)
+const MEET2=[2444,3322];
+const DMEET=(()=>{let best=0,bd=1e9;for(let d=0;d<=LEG.r2.len;d+=4){const p=LEG.r2.at(d);const q=Math.hypot(p[0]-MEET2[0],p[1]-MEET2[1]);if(q<bd){bd=q;best=d}}return best})();
+const MEETP=LEG.r2.at(DMEET);
+const FOUT2=mkLeg([FHOME,L.friend.spur[0],[2156,3252],MEETP],false);
+// attraversamento pedonale sulla strada inclinata che costeggia il parco
+const XING={c:[3404,3158],rot:76.5,S:90};XING.L=XING.S*1922/1300;
+{const x=$('#xing2');Object.assign(x.style,{left:XING.c[0]-XING.L/2+'px',top:XING.c[1]-XING.S/2+'px',width:XING.L+'px',height:XING.S+'px',transform:`rotate(${XING.rot}deg)`})}
+LEG.r2x=mkLeg([MEETP,[2732,3392],[3300,3300],[3330,3176],[3478,3140],L.meet]);
+function crossView(){const mob=isMobile();const s=mob?Math.min(mScale()*1.7,vw()*.96/1380):Math.min(mScale()*2.4,vw()*.84/1150);return mFocus(mob?3045:3130,3190,s)}
+const LEGP={r1:0,r2:0,r2x:0,r3:0,r4:0};
+const trailEl=$('#trail');const TR=14;const trs=[];for(let i=0;i<TR;i++){const c=document.createElement('div');c.className='pdot tr';c.innerHTML='<i></i>';trailEl.appendChild(c);trs.push(c)}
+function placeDot(id,x,y){const g=$(id);g.style.left=x+'px';g.style.top=y+'px'}
+let mPos=[0,0];
+function drawLegs(chapter){Object.entries(LEG).forEach(([k,l])=>{const inCh=chapter===1?k==='r1':chapter===2?['r2','r2x','r3','r4'].includes(k):chapter===3?['r5','r5b'].includes(k):chapter===4?['r5b','r6'].includes(k):false;const show=profile==='apprensivo'&&inCh&&LEGP[k]>0;l.path.style.opacity=show?.85:0;l.path.style.strokeDashoffset=l.len-LEGP[k]})}
+function trail(leg,d,on){trs.forEach((c,i)=>{const dd=d-(i+1)*36;const show=on&&profile==='discreto'&&dd>0;const[a,b]=leg.at(dd);c.style.left=a+'px';c.style.top=b+'px';const r=(36*(1-i/TR)+6)*2;c.style.setProperty('--d',r+'px');c.style.opacity=show?.5*(1-i/TR):0})}
+function variants(){if(!assign)planFlight();wh.forEach((im,i)=>{im.src='assets/'+CATS[assign[i].cat].vi+'.png'})}
+function houseScale(i){return L.houses[i].w/BASEW}
+// stato della mappa per passo
+function mapState(n){
+  const k=SI(n);const st={m:null,f:null,legs:{r1:0,r2:0,r2x:0,r3:0,r4:0,r5:0,r5b:0,r6:0},focus:'map',ch:1,season:0};
+  if(k>=SI('map'))st.m=R.r1[0];
+  if(k>=SI('walk1')){st.m=R.r1[R.r1.length-1];st.legs.r1=LEG.r1.len;st.focus='nonni'}
+  if(k>=SI('mapback'))st.season=1;
+  if(k>=SI('walk2')){st.ch=2;st.m=MEETP;st.f=[MEETP[0]+FOFF[0],MEETP[1]+FOFF[1]];st.legs.r2=DMEET;st.focus='meet2'}
+  if(k>=SI('parco')){st.m=L.meet;st.f=[L.meet[0]+FOFF[0],L.meet[1]+FOFF[1]];st.legs.r2=DMEET;st.legs.r2x=LEG.r2x.len;st.focus='meet'}
+  if(k>=SI('pausa')){const e=R.r3[R.r3.length-1];st.m=e;st.f=[e[0]+FOFF[0],e[1]+FOFF[1]];st.legs.r3=LEG.r3.len;st.focus='trees3'}
+  if(k>=SI('together')){st.m=LEG.r4.at(SPLIT);st.f=null;st.legs.r4=SPLIT;st.focus='split'}
+  if(k>=SI('home')){st.m=R.r4[R.r4.length-1];st.legs.r4=LEG.r4.len;st.focus='casa'}
+  if(k>=SI('winter')){st.m=null;st.ch=0;st.season=2}
+  ch3State(k,st);ch4State(k,st);
+  return st}
+function focusPt(f){if(f==='split')return LEG.r4.at(SPLIT);if(f==='meet2')return MEETP;return FOCUS[f]}
+function roadZoom(){return{s:mScale()*(isMobile()?2.4:3),cx:MEETP[0],cy:MEETP[1]}}
+function setMap(on,n,z){
+  const m=$('#map');scene('#map',on);const w=$('#mapWorld');instant(w);const k=SI(n);const b=k>=SI('map');
+  w.classList.toggle('built',b);w.classList.toggle('withTrees',b);w.classList.toggle('withLm',b);
+  wh.forEach((im,i)=>im.style.transform=b?`scale(${houseScale(i)})`:'scale(1)');if(b)variants();
+  const st=mapState(n);Object.assign(LEGP,st.legs);drawLegs(st.ch);trail(LEG.r1,0,false);setSeason(st.season);
+  $('#dotM').classList.toggle('in',!!st.m);if(st.m){placeDot('#dotM',...st.m);mPos=st.m}
+  $('#dotF').classList.toggle('in',!!st.f);if(st.f)placeDot('#dotF',...st.f);
+  $('#dotP').classList.toggle('in',!!st.p);if(st.p)placeDot('#dotP',...st.p);
+  $('#xing2').classList.toggle('on',n==='parco'||n==='pausa');mc.free=!!st.free;$('#mapWorld').classList.toggle('dim',!!st.dim);
+  ux=0;if(st.cam)mc.set(st.cam);else if(z==='nonniZoom')mc.set(mapNonniZoom());else if(z==='road')mc.set(roadZoom());else if(z==='park')mc.set(parkZoom());else if(n==='parco')mc.set(crossView());else if(z==='final')mc.set(mapFinal());else if(st.focus==='map')mc.set(mapOverview());else{const p=focusPt(st.focus);mc.set(mFocus(p[0],p[1]))}}
+// camera dinamica: segue con morbidezza e lascia spazio nella direzione del moto
+let camDir=[0,0];
+function followCam(x,y,dir,a=.06,zoom=1.25){const s=mScale()*zoom;const W=vw()/s,H=vh()/s;
+  camDir=[lerp(camDir[0],dir[0],.04),lerp(camDir[1],dir[1],.04)];
+  const mob=isMobile();const lx=W*(mob?.12:.2),ly=H*(mob?.16:.18);
+  const tgt=mFocus(x+camDir[0]*lx,y+camDir[1]*ly+(mob?H*.06:0),s);ux*=.92;
+  mc.set({s:mc.s+(tgt.s-mc.s)*a*.6,cx:mc.cx+(tgt.cx+ux-mc.cx)*a,cy:mc.cy+(tgt.cy-mc.cy)*a})}
+function dirAt(leg,d){const[a,b]=leg.at(d),[c,e]=leg.at(d+220);const l=Math.hypot(c-a,e-b)||1;return[(c-a)/l,(e-b)/l]}
+async function walk(leg,from,to,ms,opt={}){
+  const name=Object.keys(LEG).find(k=>LEG[k]===leg);camDir=dirAt(leg,from);
+  await tween(ms,e=>{const d=lerp(from,to,e);const[x,y]=leg.at(d);placeDot('#dotM',x,y);mPos=[x,y];if(name){LEGP[name]=Math.max(LEGP[name],d);drawLegs(opt.ch||1)}trail(leg,d,e<1||!!opt.keepTrail);
+    if(opt.friend){const[a,b]=leg.at(Math.max(0,d-150));placeDot('#dotF',a+60,b+20)}
+    if(opt.onP)opt.onP(e,d);if(opt.follow!==false)followCam(x,y,dirAt(leg,d),opt.camA||.05)},sine);if(!opt.keepTrail)trail(leg,0,false)}
+
+/* ---------- mobile: trascinamento orizzontale della mappa ---------- */
+{let sx=null,sy=0,dragging=false,base=0;const st=$('#stage');
+ const mapActive=()=>$('#map').classList.contains('on')&&!['#chart','#campSc','#leafSc','#deskSc','#neg','#barSc'].some(s=>$(s).classList.contains('on'))&&!$('#narr').classList.contains('on')&&!['tmZoom','tmBuild','sezionata','banco','righello','radarT','radar1','radar2','radar3'].includes(STEPS[cur])&&!$('#phSc').classList.contains('on');
+ st.addEventListener('pointerdown',e=>{if(!isMobile()||!mapActive())return;sx=e.clientX;sy=e.clientY;dragging=false;base=mc.cx});
+ st.addEventListener('pointermove',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!dragging&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2)dragging=true;if(dragging){const before=mc.cx;mc.set({cx:base-dx/mc.s});ux+=mc.cx-before}});
+ const up=()=>{sx=null;dragging=false};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)}
+// lo scroll verticale riporta la camera su Marta
+let recT=0;
+function recenter(){if(running||Math.abs(ux)<2||!$('#map').classList.contains('on'))return;const id=++recT;const c0=mc.cx,target=mc.cx-ux;ux=0;const t0=performance.now();const f=now=>{if(id!==recT||running)return;const t=Math.min(1,(now-t0)/700);mc.set({cx:lerp(c0,target,ease(t))});if(t<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* ---------- notifiche ---------- */
+function evFor(n){const k=SI(n);if(!profile||k<SI('walk1'))return[];
+  if(k<SI('walk2'))return EV1[profile];
+  if(k>=SI('ritrova'))return ev4For(k);
+  if(k>=SI('acceso'))return ev3For(k);
+  const order=['ldep','lmov','lpark','linp','lexit','lmov2','lhome','loff'];const got=new Set(['ldep','lmov']);if(k>=SI('parco'))got.add('lpark');
+  if(k>=SI('together')){got.add('linp');got.add('lexit')}if(k>=SI('home')){got.add('lmov2');got.add('lhome')}if(k>=SI('salotto'))got.add('loff');
+  return order.filter(e=>got.has(e)&&EV2[profile].includes(e))}
+const NBOX=['alta','centrale','bassa'];
+function notifHTML(k){const i=Object.keys(TEXT).indexOf(k)%3;return`<img src="assets/notifica-${NBOX[i]}-pieno.png" alt=""><span class="pdot"><i></i></span><span>${TEXT[k]}</span>`}
+function renderNotifs(anim){const box=$('#notifs');const list=ev.slice(-3).reverse();
+  const have=[...box.children].filter(c=>!c.classList.contains('out')).map(c=>c.dataset.k);
+  if(have.join()===list.join())return;
+  if(!anim){box.innerHTML=list.map(k=>`<div class="notif old" data-k="${k}">${notifHTML(k)}</div>`).join('');return}
+  [...box.children].forEach(c=>{if(!list.includes(c.dataset.k)&&!c.classList.contains('out')){c.classList.add('out');const h=c.offsetHeight;c.style.marginBottom=-(h+6)+'px';setTimeout(()=>c.remove(),460)}});
+  const nk=list[0];if(nk&&!have.includes(nk)){const d=document.createElement('div');d.className='notif';d.dataset.k=nk;d.innerHTML=notifHTML(nk);box.prepend(d)}}
+function notify(k,ch){const pool=ch===1?EV1[profile]:ch===3?EV3[profile]:ch===4?EV4[profile]:EV2[profile];if(!pool.includes(k)||ev.includes(k))return;ev.push(k);renderNotifs(true)}
+function showNotifs(on){$('#notifs').classList.toggle('hide',!on)}
+
+/* ---------- porte ---------- */
+$('#doors').innerHTML=DOORS.map(d=>`<div class="dcol" style="--v:${d.v}%;--bc:${d.bc};--op:${d.op};--fr:${d.h/d.w}"><div class="pct">${String(d.v).replace('.',',')}%</div><div class="frame"><div class="vano"><div class="bar"></div></div><img class="leaf" src="assets/${d.n}-anni.png" alt="Porta chiusa"></div><div class="age">${d.age}</div></div>`).join('');
+function sizeDoors(){const mob=isMobile();const mx=MX();const g=mob?Math.max(18,vw()*.06):Math.max(18,Math.min(80,vw()*.045));
+  const availW=mob?(vw()-2*mx-g)/2:(vw()-2*mx-3*g)/4;const fr=709/377;
+  const availH=mob?(vh()-330)/2-70:vh()-340;
+  const dw=Math.max(60,Math.min(availW,availH/fr,240));const d=$('#doors');d.style.setProperty('--dw',dw+'px');d.style.setProperty('--dg',g+'px')}
+function setDoors(n,anim){const cols=$$('.dcol');if(!anim)instant($('#doors'));cols.forEach((c,i)=>{c.classList.toggle('open',i<n);c.querySelector('.leaf').alt=i<n?'Porta aperta':'Porta chiusa'})}
+
+/* ---------- campana ---------- */
+const cg=$('#cg');
+CP.cells.slice(0,10).forEach((c,i)=>{const f=document.createElement('div');f.className='cfill';f.style.setProperty('--m',`url(assets/campana-casella-${i+1}.png)`);cg.insertBefore(f,$('#cline'));
+  const s=document.createElement('span');s.className='cnum';s.textContent=i+1;s.style.left=c.x/CP.W*100+'%';s.style.top=c.y/CP.H*100+'%';cg.appendChild(s)});
+const CF_=$$('.cfill');
+function fillCell(i,col,on){const f=CF_[i];if(col)f.style.setProperty('--fc',col);f.classList.toggle('on',on)}
+const BR='#BB9377',PK='#F3A5B9';
+function sizeCamp(){const mob=isMobile();const g=$('#game');const box=$('#campSc .cbody').getBoundingClientRect();let f;
+  const aw=box.width||vw()-2*MX(),ah=box.height||vh()-380;
+  if(mob){f=Math.min(ah*.96/CP.H,aw*.6/CP.W);g.style.width=CP.W*f+'px';g.style.height=CP.H*f+'px'}
+  else{f=Math.min(aw*.92/CP.H,ah*.92/CP.W,.9);g.style.width=CP.H*f+'px';g.style.height=CP.W*f+'px'}
+  Object.assign(cg.style,{width:CP.W*f+'px',height:CP.H*f+'px',transform:`translate(-50%,-50%) rotate(${mob?0:90}deg)`});
+  cg.style.setProperty('--cr',mob?'0deg':'-90deg');$$('.cnum').forEach(s=>s.style.fontSize=Math.max(16,64*f)+'px');
+  $$('.jd').forEach(d=>d.style.setProperty('--d',Math.max(16,52*f)+'px'))}
+function cpos(i){const c=CP.cells[i];return[c.x/CP.W*100,c.y/CP.H*100]}
+function jd(id,p,lift=0){const d=$(id);d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.style.transform=`translate(-50%,-50%) scale(${1+lift*.5})`}
+const START_F=[29,106.5],START_M=[71,106.5];
+function setCamp(state){ // 0 vuota, 1 disegnata, 2 amica arrivata al 5, 3 Marta arrivata al 10
+  scene('#campSc',state>0);$('#cline').style.clipPath=state>=1?'inset(0 0 0 0)':'inset(100% 0 0 0)';
+  $$('.cnum').forEach(s=>s.classList.toggle('on',state>=1));
+  CF_.forEach((f,i)=>fillCell(i,i<5?BR:PK,i<5?state>=2:state>=3));
+  $('#jdF').classList.toggle('on',state>=1);$('#jdM').classList.toggle('on',state>=1);
+  jd('#jdF',START_F);jd('#jdM',START_M);
+  $('#rowA').classList.toggle('on',state>=2);$('#rowB').classList.toggle('on',state>=3)}
+async function glide(id,a,b,ms){await tween(ms,e=>jd(id,[lerp(a[0],b[0],e),lerp(a[1],b[1],e)]),sine)}
+async function hop(id,a,b,ms=520){await tween(ms,(e,t)=>{jd(id,[lerp(a[0],b[0],e),lerp(a[1],b[1],e)],Math.sin(Math.PI*t))},sine)}
+
+/* ---------- foglie ---------- */
+$('#trees').insertAdjacentHTML('beforeend',AGES.map((a,i)=>`<div class="tcol" data-i="${i}"><img class="timg" src="assets/${a.tree}.png" alt="Albero dei ${a.age}"><div class="tage">${a.age}</div><div class="grids">
+  <div class="gwrap"><div class="grid" data-g="m">${`<i class="c"><img src="assets/${a.m}.png" alt=""></i>`.repeat(100)}</div><div class="glab"><img src="assets/${a.m}.png" alt="">Maschi <span class="gv">${a.mv}</span></div></div>
+  <div class="gwrap"><div class="grid" data-g="f">${`<i class="c"><img src="assets/${a.f}.png" alt=""></i>`.repeat(100)}</div><div class="glab"><img src="assets/${a.f}.png" alt="">Femmine <span class="gv">${a.fv}</span></div></div></div></div>`).join(''));
+$$('.c img').forEach((im,j)=>im.style.transform=`rotate(${(j*47)%40-20}deg)`);
+// alberi di contesto, piccoli e trasparenti, disposti in modo organico
+const CTX=[['albero-standard-1',.04,.5,.12],['albero-autunnale-2',.13,.62,.02],['albero-standard-2',.2,.42,.2],['albero-autunnale-3',.29,.56,.06],['albero-autunnale-1',.37,.38,.24],['albero-standard-1',.44,.46,.16],
+  ['albero-standard-2',.555,.5,.1],['albero-autunnale-2',.63,.4,.22],['albero-autunnale-3',.7,.6,.03],['albero-standard-1',.79,.44,.18],['albero-autunnale-1',.87,.58,.05],['albero-standard-2',.955,.48,.14]];
+$('#ctx').innerHTML=CTX.map(([s,x,h,b])=>`<img src="assets/${s}.png" alt="" data-h="${h}" data-b="${b}" style="left:${x*100}%">`).join('');
+function sizeLeaves(){const mob=isMobile();const sc=$('#leafSc');let cs,th,gg;
+  if(mob){const all=sc.classList.contains('all');if(all){cs=Math.floor(Math.min((vw()-2*MX()-90)/2/11,(vh()-300)/3/10.6-1));th=Math.max(100,cs*10*1.6)}else{cs=Math.floor(Math.min((vw()-2*MX()-14)/2/11,15));th=Math.min(vh()*.3,240)}gg=all?8:14}
+  else{cs=Math.floor(Math.max(8,Math.min(((vw()-2*MX())/3-40)/2/11,(vh()-450)/10.6,22)));th=Math.min(vh()*.28,260);gg=10}
+  sc.style.setProperty('--cs',cs+'px');sc.style.setProperty('--th',th+'px');sc.style.setProperty('--gg',gg+'px');
+  const tr=$('#trees').getBoundingClientRect();const tm=$('.tcol .timg').getBoundingClientRect();const base=tm.bottom-tr.top;
+  $$('#ctx img').forEach(im=>{const h=th*+im.dataset.h;im.style.height=h+'px';im.style.top=(base-h-th*+im.dataset.b)+'px'})}
+function fillAge(i,on){const col=$$('.tcol')[i];const a=AGES[i];col.classList.toggle('done',on);
+  [['m',a.mn],['f',a.fn]].forEach(([g,n])=>col.querySelectorAll(`.grid[data-g=${g}] .c`).forEach((c,j)=>c.classList.toggle('hl',on&&j<n)))}
+function setLeaves(state,n){
+  scene('#leafSc',state>0);const sc=$('#leafSc');const all=isMobile()&&n==='all';sc.classList.toggle('all',all);
+  const done=n==='all'?3:n;AGES.forEach((_,i)=>fillAge(i,i<done));
+  const focus=Math.max(0,Math.min(2,(n==='all'?2:n)-(n===0?0:1)));
+  $$('.tcol').forEach((c,i)=>{c.classList.toggle('hid',isMobile()&&!all&&i>focus);c.classList.toggle('prev',isMobile()&&!all&&i<focus)});
+  sizeLeaves()}
+async function growLeaves(i){const col=$$('.tcol')[i];const a=AGES[i];const tree=col.querySelector('.timg').getBoundingClientRect();const fl=$('#flyL');const jobs=[];
+  [['m',a.mn,a.m],['f',a.fn,a.f]].forEach(([g,n,img])=>{const cs=[...col.querySelectorAll(`.grid[data-g=${g}] .c`)].slice(0,n);cs.forEach((c,j)=>{const r=c.getBoundingClientRect();const im=document.createElement('img');im.src='assets/'+img+'.png';im.alt='';const sz=r.width*1.12;im.style.width=im.style.height=sz+'px';im.style.opacity=0;
+    const sx=tree.left+tree.width*(.2+.6*((j*37+(g==='f'?13:0))%100)/100),sy=tree.top+tree.height*(.08+.45*((j*61)%100)/100);fl.appendChild(im);jobs.push({im,c,sx,sy,tx:r.left-sz*.06,ty:r.top-sz*.06,d:(j/n)*.55+(g==='f'?.03:0),rot:(j*47)%40-20})})});
+  try{await tween(3000,(e,t)=>{jobs.forEach(o=>{const tt=Math.max(0,Math.min(1,(t-o.d)/.45));const k=ease(tt);const x=lerp(o.sx,o.tx,k)+Math.sin(tt*Math.PI*2)*14*(1-tt),y=lerp(o.sy,o.ty,k)-Math.sin(tt*Math.PI)*30;o.im.style.transform=`translate(${x}px,${y}px) rotate(${o.rot+(1-tt)*200}deg)`;o.im.style.opacity=tt>0?1:0;if(tt>=1&&!o.done){o.done=1;o.c.classList.add('hl');o.im.remove()}})},x=>x)}finally{fl.innerHTML=''}
+  col.classList.add('done')}
+
+/* =====================================================================
+   CAPITOLO 3 — scuola, treemap, righello, perdita del segnale,
+   mappa negativa, strade → grafico, strada singola
+   ===================================================================== */
+const R5L=[{"k":"45","p":[[2556,1929],[1500,1941]]},{"k":"40","p":[[1307,2814],[150,1768],[140,1722]]},{"k":"60","p":[[1828,2414],[1828,3121]]},{"k":"37","p":[[784,2402],[798,2460],[670,2952],[683,3024],[721,3060],[1240,3130]]},{"k":"55","p":[[1305,3012],[1739,3126],[1753,3130],[1792,3167],[1821,3176],[1850,3179],[1893,3167],[2703,3381],[2761,3381],[3427,3265],[3441,3265],[3470,3285]]}]; // centrolinee (mondo) delle cinque strade scelte, dall'alto in basso → barre
+const R5={};R5L.forEach(o=>R5[o.k]=o.p);
+const BALIGN={"24":{"dy":27,"dx":0,"wp":2268,"hp":219,"wm":1097,"hm":181},"29":{"dy":9,"dx":0,"wp":2268,"hp":235,"wm":1357,"hm":205},"31":{"dy":0,"dx":0,"wp":2259,"hp":234,"wm":1405,"hm":209},"34":{"dy":10,"dx":0,"wp":2253,"hp":198,"wm":1544,"hm":188},"46":{"dy":3,"dx":0,"wp":2259,"hp":227,"wm":2072,"hm":220}}; // allineamento verticale principale/pieno (px degli asset)
+const TEXT3={on:'Marta ha acceso il cellulare.',sdep:'Marta è uscita da casa.',smov:'Marta è in movimento.',sarr:'Marta è arrivata a scuola.',sout:'Marta è uscita da scuola.',smov2:'Marta è in movimento.',lost:'Impossibile aggiornare la posizione di Marta.',loc:'Impossibile localizzare Marta.',ten:'La posizione di Marta non viene aggiornata da 10&nbsp;minuti.'};
+Object.assign(TEXT,TEXT3);
+const EV3={fatalista:['on','sarr','lost'],discreto:['on','sarr','sout','lost'],apprensivo:['on','sdep','smov','sarr','sout','smov2','lost','loc','ten']};
+function ev3For(k){const got=['on'];if(k>=SI('scuola'))got.push('sdep','smov','sarr');if(k>=SI('segnale'))got.push('sout','smov2','lost','loc');if(k>=SI('crumple'))got.push('ten');return got.filter(e=>EV3[profile].includes(e))}
+
+/* ---------- tragitto casa → scuola ---------- */
+LEG.r5=mkLeg(R.r5);LEGP.r5=0;
+LEG.r5b=mkLeg(R.r5.slice().reverse());LEGP.r5b=0;const R5B=LEG.r5b;
+const STOPD=R5B.len*.5, STOPP=R5B.at(R5B.len*.5);
+function followView(p){return mFocus(p[0],p[1],mScale()*1.25)}
+const SCH=LM.scuola;
+// casa sezionata allineata alla casa della mappa (continuità del puntino)
+function houseOnMap(){const c=LM.casa;const k=c.w/HW;const b=mc.to(c.x,c.y);const s=c.w*mc.s/HW;return{s,cx:HW/2-(b.x-vw()/2)/s,cy:HH-(b.y-vh()/2)/s,k}}
+function doorWorld(){const c=LM.casa;const k=c.w/HW;return[c.x-c.w/2+DOOR_H[0]*k,c.y-(HH-DOOR_H[1])*k]}
+
+/* ---------- scuola: treemap ---------- */
+const TM={W:3565,H:2324,top:735};
+const TMK=SCH.w/TM.W; // px del treemap → mondo
+const TMX=SCH.x-SCH.w/2, TMY=SCH.y-TM.H*TMK; // allineata alla base dell'edificio
+const AREAS=[ // ordine di comparsa: Molto, Abbastanza, Poco
+  {k:'molto',n:'Molto',v:'20%',c:'#EC708D',poly:[[2511,0],[3565,0],[3565,1820],[2514,1825]],y0:TM.top,y1:1822,lab:[3030,1270],fs:.085},
+  {k:'abb',n:'Abbastanza',v:'71%',c:'#F7C9D4',poly:[[0,0],[2511,0],[2516,2324],[0,2324]],y0:TM.top,y1:2324,lab:[1260,1520],fs:.15},
+  {k:'poco',n:'Poco',v:'9%',c:'#F2A4B8',poly:[[2514,1825],[3565,1820],[3565,2324],[2516,2324]],y0:1822,y1:2324,lab:[3038,2072],fs:.06}];
+{const L_=$('#schoolL');const box=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  const wb=box(TMX,TMY,SCH.w,TM.H*TMK);
+  let h=`<img id="schPos" src="assets/scuola.png" alt="" style="${box(SCH.x-SCH.w/2,SCH.y-SCH.h,SCH.w,SCH.h)}">`;
+  h+=`<img id="tm1" src="assets/scuola-prima-treemap1.png" alt="La scuola semplificata, senza suddivisioni" style="${wb}">`;
+  h+=`<img id="tm2" src="assets/scuola-prima-treemap-2.png" alt="La scuola divisa in tre ambienti" style="${wb}">`;
+  AREAS.forEach(a=>{const cp=a.poly.map(([x,y])=>`${x/TM.W*100}% ${y/TM.H*100}%`).join(',');h+=`<div class="tmA" id="tmA_${a.k}" style="${wb};clip-path:polygon(${cp})"><img src="assets/treemap-scuola.png" alt=""></div>`});
+  // scuola sezionata: stessa larghezza, allineata in alto al treemap
+  h+=`<img id="sez" src="assets/scuola-sezionata.png" alt="La scuola in sezione: biblioteca, aule e laboratorio" style="${box(TMX,TMY,SCH.w,SCH.w*2862/4407)}">`;
+  L_.innerHTML=h;
+  $('#tmLeg').innerHTML=AREAS.map(a=>`<li data-k="${a.k}"><span class="sw" style="background:${a.c}"></span><span>${a.n}</span><b>${a.v}</b></li>`).join('');
+  AREAS.forEach(a=>{const p=document.createElement('div');p.className='tmPct';p.id='tmP_'+a.k;p.textContent=a.v;$('#tmUI').appendChild(p)})}
+function tmW(px,py){return[TMX+px*TMK,TMY+py*TMK]}
+function setArea(a,t){const el=$('#tmA_'+a.k);el.style.opacity=t>0?1:0;const yb=a.y1/TM.H*100,yt=a.y0/TM.H*100;const cur=yb-(yb-yt)*t;el.firstChild.style.clipPath=`inset(${cur}% 0 0 0)`}
+function schoolCam(){const mob=isMobile();const t=$('#tmTitle').getBoundingClientRect();const top=(t.bottom||90)+(mob?18:26);
+  const legH=mob?96:70,footH=$('#tmFoot').getBoundingClientRect().height||60;const bottom=vh()-footH-legH-(mob?24:30);
+  const aw=mob?vw()*.94:vw()-2*MX(),ah=Math.max(120,bottom-top);const w=SCH.w,h=TM.H*TMK;const s=Math.min(aw/w,ah/h);
+  return{s,cx:TMX+w/2,cy:TMY+h/2-((top+bottom)/2-vh()/2)/s}}
+function placeTmUI(){const c=mc;const sb=c.to(TMX,TMY+TM.H*TMK);const w=SCH.w*c.s;
+  const leg=$('#tmLeg');Object.assign(leg.style,{left:Math.max(MX(),sb.x)+'px',top:sb.y+14+'px',right:'auto',maxWidth:(vw()-2*MX())+'px'});
+  AREAS.forEach(a=>{const p=c.to(...tmW(...a.lab));const el=$('#tmP_'+a.k);el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.fontSize=Math.max(14,w*a.fs*.5)+'px'})}
+function setSchool(st){ // 0 niente, 1 profilo vuoto, 2 treemap completo, 3 scuola sezionata
+  $('#veil').style.opacity=st>0?1:0;$('#schPos').style.opacity=0;
+  $('#tm1').style.opacity=st===1?1:0;$('#tm2').style.opacity=st===2?1:0;AREAS.forEach(a=>setArea(a,st===2?1:0));
+  $('#sez').style.opacity=st===3?1:0;
+  ['#tmTitle','#tmLeg','#tmFoot'].forEach(s=>$(s).classList.toggle('on',st===2));$$('#tmLeg li').forEach(l=>l.classList.toggle('on',st===2));
+  AREAS.forEach(a=>$('#tmP_'+a.k).classList.toggle('on',st===2));$('#tmUI').style.display=st>0?'':'none';if(st>0)placeTmUI()}
+function deskOnSez(zoom){ // aula centrale del piano superiore → un banco
+  const k=SCH.w/4407;const room=[TMX+1180*k,TMY+900*k,2220*k,950*k];const desk=[TMX+1810*k,TMY+1690*k];
+  if(!zoom)return fit(...room,vw()*.94,vh()*.9);const s=Math.min(vw(),vh())*.42/(330*k);return{s,cx:desk[0],cy:desk[1]}}
+
+/* ---------- banco e righello ---------- */
+const RG={W:4971,H:3513,k:4.226,c:[2579,1081],cb:[1865,1036],rot:-7.72,t0:1140,t1:3970,top:[[1036,919],[4121,827]],bot:[[1020,1362],[4122,1215]]};
+{const w=$('#rWrap');Object.assign(w.style,{left:RG.cb[0]-RG.c[0]/RG.k+'px',top:RG.cb[1]-RG.c[1]/RG.k+'px',width:RG.W/RG.k+'px',height:RG.H/RG.k+'px',transformOrigin:`${RG.c[0]/RG.k}px ${RG.c[1]/RG.k}px`,transform:`rotate(${RG.rot}deg)`})}
+const rYt=x=>lerp(RG.top[0][1],RG.top[1][1],(x-RG.top[0][0])/(RG.top[1][0]-RG.top[0][0]));
+const rYb=x=>lerp(RG.bot[0][1],RG.bot[1][1],(x-RG.bot[0][0])/(RG.bot[1][0]-RG.bot[0][0]));
+const rX=p=>RG.t0+(RG.t1-RG.t0)*p/100;
+const X40=rX(40);
+// campitura a pastello: tratti obliqui sovrapposti, poi maschera del righello
+{let h=`<rect x="1000" y="780" width="${X40-1000+40}" height="640" fill="#9E2A2B" opacity=".34"/>`;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let x=980;x<X40+40;x+=34){const w=14+rnd()*14;const o=.42+rnd()*.3;h+=`<line x1="${x-60}" y1="1420" x2="${x+110}" y2="780" stroke="#9E2A2B" stroke-width="${w.toFixed(1)}" stroke-linecap="round" opacity="${o.toFixed(2)}"/>`}
+  $('#rFill').innerHTML=h}
+function rulerSizes(S){const fs=clamp(24/S,90,220);return{fs}}
+function drawRulerLabels(S){const {fs}=rulerSizes(S);
+  $('#rNums').innerHTML=[0,50,100].map(p=>{const x=rX(p);return`<text class="rnum" x="${x}" y="${rYt(x)-fs*.45}" font-size="${fs}" text-anchor="middle">${p}%</text>`}).join('');
+  // 40% sotto il righello, in corrispondenza della soglia; la freccia parte da lì verso i valori superiori
+  const t=$('#r40');t.setAttribute('x',X40);t.setAttribute('y',rYb(X40)+fs*1.05);t.setAttribute('font-size',fs*1.25);t.textContent='40%';
+  const y0=rYb(X40)+fs*.62,x0=X40+fs*1.25,x1=rX(64.3),y1=rYb(x1)+fs*.5;const hl=fs*.5;
+  $('#rArrow').setAttribute('d',`M${x0} ${y0} C ${x0+(x1-x0)*.35} ${y0+fs*.25}, ${x0+(x1-x0)*.7} ${y1-fs*.2}, ${x1} ${y1} M ${x1-hl} ${y1-hl*.62} L ${x1} ${y1} L ${x1-hl*.82} ${y1+hl*.58}`);
+  $('#rArrow').setAttribute('stroke-width',Math.max(14,fs*.14));
+  const o=$('#rOltre');o.setAttribute('x',X40-fs*.95);o.setAttribute('y',rYb(X40)+fs*2.35);o.setAttribute('font-size',fs*.92)}
+let dk={s:1,cx:0,cy:0,r:0};
+function deskSet(c){Object.assign(dk,c);$('#deskWorld').style.transform=`translate(${vw()/2}px,${vh()/2}px) rotate(${dk.r}deg) scale(${dk.s}) translate(${-dk.cx}px,${-dk.cy}px)`}
+function deskGo(c,ms,e){const a={...dk};return tween(ms,t=>deskSet({s:a.s*Math.pow(c.s/a.s,t),cx:lerp(a.cx,c.cx,t),cy:lerp(a.cy,c.cy,t),r:lerp(a.r,c.r,t)}),e)}
+function deskFull(){const s=Math.max(vw()/4968,vh()/3515)*1.02;return{s,cx:4968/2,cy:3515/2,r:0}}
+function rToB(p){const a=RG.rot*Math.PI/180;const dx=(p[0]-RG.c[0])/RG.k,dy=(p[1]-RG.c[1])/RG.k;return[RG.cb[0]+dx*Math.cos(a)-dy*Math.sin(a),RG.cb[1]+dx*Math.sin(a)+dy*Math.cos(a)]}
+function rulerView(){const mob=isMobile();const S=mob?vw()*.92/3260:Math.min(vw()*.8/3260,vh()*.62/1500);
+  // il righello sta circa a metà altezza, sotto la domanda e il titolo
+  const q=$('#rQ').getBoundingClientRect();const fs=rulerSizes(S).fs*S;const yR=Math.max(q.bottom+fs*1.6+20,vh()*(mob?.42:.44));
+  const Q=[2575,1090+(vh()/2-yR)/S];const b=rToB(Q);return{v:{s:S*RG.k,cx:b[0],cy:b[1],r:-RG.rot},S}}
+function setRuler(st){ // 0 vuoto, 1 completato
+  $('#rClipR').setAttribute('width',st?X40-1000:0);['#r40g','#rArrowG','#rOltreG'].forEach(s=>$(s).classList.toggle('on',!!st))}
+function setDesk(st){ // 0 nascosto, 1 righello (vuoto), 2 righello completato
+  scene('#deskSc',st>0);if(!st)return;const rv=rulerView();deskSet(rv.v);drawRulerLabels(rv.S);$('#rWrap').style.opacity=1;
+  $('#rQ').classList.add('on');$('#rFoot').classList.add('on');setRuler(st===2)}
+
+/* ---------- mappa negativa ---------- */
+const NEGF={'casa-marta':'casa-marta-negativo','casa-nonni':'casa-nonni-negativo','scuola':'scuola-negativo'};
+const NEGR={'casa-marta':839/831,'casa-nonni':674/667,'scuola':1};
+const NEGH={'casa-marta':962/839,'casa-nonni':1235/674,'scuola':1212/1847};
+const negKeep=L.houses.map((h,i)=>((i*7)%10)<4);
+function buildNeg(){const it=$('#negItems');if(it.dataset.v===(assign?'1':'0'))return;it.dataset.v=assign?'1':'0';let h='';
+  L.houses.forEach((o,i)=>{if(!negKeep[i])return;const vi=assign?CATS[assign[i].cat].vi:'casetta-'+(i%4+1);const f=vi==='casetta-4'?'casetta-4-negastivo':vi+'-negativo';
+    const w=BASEW*houseScale(i)*287/282,hh=w*318/287;h+=`<img class="nh" src="assets/${f}.png" alt="" style="left:${o.x-w/2}px;top:${o.y-hh}px;width:${w}px;height:${hh}px;z-index:${Math.round(o.y)}">`});
+  Object.entries(LM).forEach(([k,o])=>{const n=LMI[k][0];const w=o.w*NEGR[n],hh=w*NEGH[n];h+=`<img class="nlm" src="assets/${NEGF[n]}.png" alt="" style="left:${o.x-w/2}px;top:${o.y-hh}px;width:${w}px;height:${hh}px;z-index:${Math.round(o.y)}">`});
+  it.innerHTML=h}
+const nc=cam($('#negWorld'),MW,MH,false);
+let NEGCAM=null;
+function coverClamp(c){const smin=Math.max(vw()/MW,vh()/MH);const s=Math.max(c.s,smin);const hw=vw()/s/2,hh=vh()/s/2;return{s,cx:clamp(c.cx,hw,MW-hw),cy:clamp(c.cy,hh,MH-hh)}}
+function negView(){return NEGCAM||coverClamp(followView(STOPP))}
+function clampNeg(){const hw=vw()/nc.s/2;nc.set({cx:clamp(nc.cx,hw,MW-hw)})}
+function setNeg(on){scene('#neg',on);if(!on)return;buildNeg();$('#negImg').style.opacity=1;$$('#negItems img').forEach(i=>i.style.opacity=1);$('#negRoads').style.opacity=1;setNegX(0);nc.set(negView())}
+// attraversamento pedonale sulla strada percorsa da Marta verso scuola (mappa negativa)
+const XS=[[[598.03,174.66],[235.48,165.76],[236.88,140.24],[600.73,138.28]],[[233.96,221.0],[597.13,224.01],[598.46,197.59],[239.48,189.16]],[[597.43,276.91],[233.86,272.07],[231.6,245.43],[592.48,241.49]],[[597.2,332.22],[232.54,326.16],[234.23,302.33],[599.44,296.97]],[[232.36,350.59],[596.53,349.81],[598.62,387.76],[234.17,376.18]]]; // le cinque strisce dell'SVG (unità del viewBox), dall'alto in basso
+const XVB=[231.6,138.28,369.13,249.48];
+const NX={c:[1650,2433],rot:-2.75,S:74};NX.L=NX.S*XVB[2]/XVB[3];
+$('#negX').innerHTML=XS.map(p=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}"/>`).join('');
+Object.assign($('#negX').style,{left:NX.c[0]-NX.L/2+'px',top:NX.c[1]-NX.S/2+'px',width:NX.L+'px',height:NX.S+'px',transform:`rotate(${NX.rot}deg)`});
+function xWorld(p){const u=(p[0]-XVB[0])/XVB[2]-.5,v=(p[1]-XVB[1])/XVB[3]-.5;const a=NX.rot*Math.PI/180;const x=u*NX.L,y=v*NX.S;return[NX.c[0]+x*Math.cos(a)-y*Math.sin(a),NX.c[1]+x*Math.sin(a)+y*Math.cos(a)]}
+function xCam(){const mob=isMobile();const s=Math.min(vw()*(mob?.42:.21)/NX.L,vh()*(mob?.2:.26)/NX.S);return{s,cx:NX.c[0],cy:NX.c[1]}}
+function setNegX(st){const x=$('#negX');x.style.opacity=st?1:0;$$('#negX polygon').forEach(p=>p.style.fill='')}
+
+/* ---------- strade → barre ---------- */
+const BARS=[{v:50,t:'Informazioni poi risultate false',a:'strada-50',p:'strada-50',wp:2264,hp:194,wm:2264,hm:194,dy:0},
+  {v:46,t:'Contenuti volgari o offensivi',a:'strada-46',p:'strada-46-pieno'},
+  {v:34,t:'Contenuti su di sé che non sono riusciti a cancellare',a:'strada-34',p:'strada-34-pieno'},
+  {v:31,t:'Prese in giro per ciò che hanno scritto o condiviso',a:'strada-31',p:'strada-31-pieno'},
+  {v:24,t:'Conversazioni con adulti sconosciuti',a:'strada-24',p:'strada-24-pieno'}];
+BARS.forEach(b=>{const al=BALIGN[b.v];if(al)Object.assign(b,{wp:al.wp,hp:al.hp,wm:al.wm,hm:al.hm,dy:al.dy})});
+const B29={v:29,a:'strada-29',p:'strada-29-pieno',...BALIGN[29]};
+function barHTML(b,i,pre){return`<div class="bDesc fd" id="${pre}D${i}">${b.t||''}</div><div class="bBox" id="${pre}B${i}"><img class="bPie" src="assets/${b.p}.png" alt=""><div class="bMain" id="${pre}M${i}"><img src="assets/${b.a}.png" alt=""></div></div><div class="bPct fd num" id="${pre}P${i}">${b.v}%</div>`}
+$('#bars').insertAdjacentHTML('beforeend',BARS.map((b,i)=>barHTML(b,i,'b')).join('')+[0,25,50].map(p=>`<div class="bScale fd" data-p="${p}">${p}%</div><div class="bLine" data-p="${p}"></div>`).join(''));
+$('#single').insertAdjacentHTML('beforeend',barHTML(B29,0,'s').replace('class="bPct fd num"','class="sBig fd num"')+`<div class="sSub fd" id="sSub">dei ragazzi e delle ragazze di 14-15 anni</div>`+[0,25,50].map(p=>`<div class="bScale fd" data-p="${p}">${p}%</div><div class="bLine" data-p="${p}"></div>`).join(''));
+let BL={};
+function placeBar(pre,i,b,x0,y,F){const hb=F*b.hp/b.wp;const box=$(`#${pre}B${i}`);Object.assign(box.style,{left:x0+'px',top:y+'px',width:F+'px',height:hb+'px',transform:'',opacity:''});
+  const m=$(`#${pre}M${i}`);Object.assign(m.style,{top:b.dy/b.hp*hb+'px',width:F*b.v/50+'px',height:b.hm/b.hp*hb+'px'});return hb}
+function layoutBars(){const mob=isMobile();const mx=MX();const x0=mob?vw()*.08:mx;const rp=mob?46:70;
+  const title=$('#bTitle');const tb=title.getBoundingClientRect();const top=(tb.bottom||80)+(mob?14:22);const foot=$('#bFoot').getBoundingClientRect().height||70;
+  const scaleH=22,descH=mob?36:22,gap=mob?14:18;const avail=vh()-foot-(mob?20:34)-top-scaleH;
+  let F=Math.min(vw()-x0-rp-(mob?vw()*.04:mx*.5),mob?9999:1200);
+  const ar=BARS.reduce((s,b)=>s+b.hp/b.wp,0);const Fmax=(avail-5*(descH+gap+6))/ar;F=Math.max(120,Math.min(F,Fmax));
+  let y=top+scaleH+6;const rows=[];$$('#bars .bDesc').forEach(d=>{d.style.maxWidth=F+'px'});
+  BARS.forEach((b,i)=>{const d=$('#bD'+i);d.style.left=x0+'px';d.style.top=y+'px';const dh=d.getBoundingClientRect().height||descH;y+=dh+6;const hb=placeBar('b',i,b,x0,y,F);
+    const p=$('#bP'+i);p.classList.toggle('out',b.v===50);p.style.left=x0+F*b.v/50+10+'px';p.style.top=y+(b.dy+b.hm/2)/b.hp*hb+'px';rows.push({x:x0,y,F,h:hb});y+=hb+gap});
+  const yEnd=y-gap;$$('#bars .bScale').forEach(s=>{const p=+s.dataset.p;s.style.left=x0+F*p/50+'px';s.style.top=top+'px'});
+  $$('#bars .bLine').forEach(s=>{const p=+s.dataset.p;Object.assign(s.style,{left:x0+F*p/50+'px',top:top+scaleH+'px',height:yEnd-top-scaleH+'px'})});
+  BL={x0,F,rows,top,yEnd};
+  // strada singola
+  const sx0=x0,sF=Math.min(vw()-x0-(mob?vw()*.06:mx)-10,mob?9999:1100);const sh=sF*B29.hp/B29.wp;const sy=Math.max(vh()*.44,($('#sTitle').getBoundingClientRect().bottom||80)+90);
+  placeBar('s',0,B29,sx0,sy,sF);const big=$('#sP0');big.style.fontSize=(mob?40:Math.min(84,vh()*.09))+'px';
+  const bh=parseFloat(big.style.fontSize);big.style.left=sx0+sF*.58+'px';big.style.top=sy-bh*1.05-6+'px';big.style.transform='translateX(-100%)';
+  const sub=$('#sSub');Object.assign(sub.style,{left:sx0+'px',top:sy+sh+(mob?12:18)+'px',fontSize:(mob?16:Math.min(24,vw()*.018))+'px',maxWidth:sF+'px'});
+  $$('#single .bScale').forEach(s=>{const p=+s.dataset.p;s.style.left=sx0+sF*p/50+'px';s.style.top=sy+sh+(mob?52:70)+'px'});
+  $$('#single .bLine').forEach(s=>{const p=+s.dataset.p;Object.assign(s.style,{left:sx0+sF*p/50+'px',top:sy-8+'px',height:sh+(mob?60:78)-0+'px'})});
+  BL.single={x:sx0,y:sy,F:sF,h:sh}}
+function maskMain(pre,i,t){$(`#${pre}M${i}`).style.clipPath=`inset(-2% ${(1-t)*100}% -2% 0)`}
+function setBars(st){ // 0 nascosto; 1 strade allineate; 2 grafico completo; 3 strada singola
+  scene('#barSc',st>0);$('#morph').innerHTML='';if(!st)return;$('#bars').style.display='';$('#single').style.display='';layoutBars();
+  const chart=st===2;$('#bars').style.display=st<=2?'':'none';$('#single').style.display=st===3?'':'none';
+  $('#bTitle').classList.toggle('on',st<=2);$('#bFoot').classList.toggle('on',chart);$$('#bars .bScale').forEach(s=>s.classList.toggle('on',chart));$$('#bars .bLine').forEach(s=>s.classList.toggle('on',chart));
+  BARS.forEach((b,i)=>{$('#bD'+i).classList.toggle('on',chart);$('#bP'+i).classList.toggle('on',chart);const box=$('#bB'+i);box.style.opacity=1;box.querySelector('.bPie').style.opacity=chart?.4:1;maskMain('b',i,chart?1:0)});
+  const s3=st===3;['#sTitle','#sFoot','#sP0','#sSub'].forEach(s=>$(s).classList.toggle('on',s3));$$('#single .bScale').forEach(s=>s.classList.toggle('on',s3));$$('#single .bLine').forEach(s=>s.classList.toggle('on',s3));
+  $('#sB0 .bPie').style.opacity=.4;maskMain('s',0,s3?1:0);$('#sB0').style.opacity=1}
+
+/* ---------- accartocciamento (WebGL, nessuna libreria) ---------- */
+function drawImg(ctx,im,x,y,w,h,a=1){if(!im.complete||!im.naturalWidth||a<=0)return;ctx.globalAlpha=a;ctx.drawImage(im,x,y,w,h);ctx.globalAlpha=1}
+function px(v){return parseFloat(v)||0}
+function composeFront(ctx,c){ctx.fillStyle='#ECDAEC';ctx.fillRect(-MW,-MH,3*MW,3*MH);drawImg(ctx,$('#mapWorld>img'),0,0,MW,MH);
+  const kids=[...$('#mapItems').children].filter(e=>!e.classList.contains('lab')).sort((a,b)=>(+a.style.zIndex||0)-(+b.style.zIndex||0));
+  kids.forEach(e=>{if(e.tagName==='IMG'){const x=px(e.style.left),y=px(e.style.top),w=px(e.style.width),h=px(e.style.height);let k=1;const m=/scale\(([\d.]+)\)/.exec(e.style.transform||'');if(m)k=+m[1];drawImg(ctx,e,x+w/2-w*k/2,y+h-h*k,w*k,h*k)}
+    else{const x=px(e.style.left),y=px(e.style.top),w=px(e.style.width),h=px(e.style.height);[...e.children].forEach(im=>{const a=im.style.opacity===''?1:+im.style.opacity;const ar=im.naturalWidth/im.naturalHeight||1;let iw=Math.min(w,h*ar),ih=iw/ar;drawImg(ctx,im,x+(w-iw)/2,y+h-ih,iw,ih,a)})}});
+  if(profile==='apprensivo'){ctx.strokeStyle='#EC708D';ctx.lineWidth=24;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=.85;Object.entries(LEG).forEach(([k,l])=>{if(!l.path||+l.path.style.opacity===0||!LEGP[k])return;ctx.beginPath();const n=40;for(let i=0;i<=n;i++){const p=l.at(LEGP[k]*i/n);i?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.stroke()});ctx.globalAlpha=1}
+  labs.forEach(({d,park})=>{const x=px(d.style.left),y=px(d.style.top);ctx.font='150px Schoolbell';ctx.textBaseline='top';ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle=park?'#6C7426':'#ECDAEC';ctx.strokeText(d.textContent,x,y+12);ctx.fillStyle=park?'#FFF8EC':'#3B3F72';ctx.fillText(d.textContent,x,y+12)})}
+function composeBack(ctx){ctx.fillStyle='#636AAE';ctx.fillRect(-MW,-MH,3*MW,3*MH);drawImg(ctx,$('#negImg'),0,0,MW,MH);
+  [...$('#negItems').children].sort((a,b)=>(+a.style.zIndex)-(+b.style.zIndex)).forEach(e=>drawImg(ctx,e,px(e.style.left),px(e.style.top),px(e.style.width),px(e.style.height)))}
+function snap(fn,camv){const dpr=Math.min(devicePixelRatio||1,1.5);const c=document.createElement('canvas');c.width=Math.round(vw()*dpr);c.height=Math.round(vh()*dpr);const ctx=c.getContext('2d');
+  ctx.setTransform(dpr*camv.s,0,0,dpr*camv.s,dpr*(vw()/2-camv.cx*camv.s),dpr*(vh()/2-camv.cy*camv.s));fn(ctx);return c}
+function crumpleGL(front,back,ms,rev){const cv=$('#crumpleC');const dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(vw()*dpr);cv.height=Math.round(vh()*dpr);
+  const gl=cv.getContext('webgl',{antialias:true,premultipliedAlpha:false});if(!gl)return null;
+  const vs=`attribute vec3 p;attribute vec2 uv;attribute float sh;uniform float A;varying vec2 v;varying float s;void main(){v=uv;s=sh;gl_Position=vec4(p.x/A,p.y,-p.z*.15,(4.0-p.z)/4.0);}`;
+  const fs=`precision mediump float;uniform sampler2D F,B;varying vec2 v;varying float s;void main(){vec4 c=gl_FrontFacing?texture2D(F,v):texture2D(B,vec2(1.0-v.x,v.y));gl_FragColor=vec4(c.rgb*s,1.0);}`;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
+  const tex=(img,u,unit)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,u),unit)};
+  tex(front,'F',0);tex(back,'B',1);
+  const A=vw()/vh();gl.uniform1f(gl.getUniformLocation(pr,'A'),A);
+  const NY=isMobile()?26:18,NX=Math.max(10,Math.round(NY*A));
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
+  const V=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,w=j/NY;const x=(u*2-1)*A,y=1-w*2;const edge=(i===0||i===NX||j===0||j===NY)?.4:1;
+    V.push({u,w,x,y,r:[rnd(),rnd(),rnd()*edge+.0],q:rnd(),d:Math.min(1,Math.hypot(x/A,y)/1.41)})}
+  const T=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;const diag=((i+j)%2===0);if(diag){T.push([a,b,a+1],[a+1,b,b+1])}else{T.push([a,b,b+1],[a,b+1,a+1])}}
+  const nT=T.length;const P=new Float32Array(nT*9),UV=new Float32Array(nT*6),SH=new Float32Array(nT*3);
+  T.forEach((t,k)=>t.forEach((vi,m)=>{UV[k*6+m*2]=V[vi].u;UV[k*6+m*2+1]=V[vi].w}));
+  const buf=(data,name,size,dyn)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,dyn?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0);return b};
+  const bP=buf(P,'p',3,true);buf(UV,'uv',2,false);const bS=buf(SH,'sh',1,true);
+  gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,cv.width,cv.height);
+  const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+  const L_=[.35,.55,.76];const ll=Math.hypot(...L_);
+  const pos=new Array(V.length);
+  function frame(tau){
+    const c=sm(0,.42,tau)*(1-sm(.56,.98,tau));const th=Math.PI*sm(.3,.7,tau);const tilt=.45*Math.sin(Math.PI*sm(.2,.85,tau));const spin=.25*Math.sin(Math.PI*sm(.1,.95,tau));
+    V.forEach((o,k)=>{const cv_=sm(0,1,c*1.3-(1-o.d)*.3);const kk=lerp(1,.24+.07*o.q,cv_);
+      let x=o.x*kk+o.r[0]*.04*cv_,y=o.y*kk+o.r[1]*.04*cv_;
+      let z=o.r[2]*.2*cv_+cv_*.12*(Math.abs(Math.sin(o.x*3.1+o.y*1.7+1.3))+Math.abs(Math.sin(o.x*-1.9+o.y*3.4+.4)))+cv_*.18*(1-o.d*o.d);
+      // prime pieghe morbide e irregolari prima della contrazione
+      const early=sm(0,.25,tau)*(1-sm(.5,.98,tau));z+=early*(.12*Math.sin(o.x*2.3+o.y*.9)*o.d+.45*Math.max(0,o.d-.55)*(1+.5*o.q));
+      // rotazioni: piccola inclinazione, rotazione nel piano e ribaltamento
+      let a=spin;let x1=x*Math.cos(a)-y*Math.sin(a),y1=x*Math.sin(a)+y*Math.cos(a);
+      let y2=y1*Math.cos(tilt)-z*Math.sin(tilt),z2=y1*Math.sin(tilt)+z*Math.cos(tilt);
+      let x3=x1*Math.cos(th)+z2*Math.sin(th),z3=-x1*Math.sin(th)+z2*Math.cos(th);pos[k]=[x3,y2,z3]});
+    T.forEach((t,k)=>{const a=pos[t[0]],b=pos[t[1]],d=pos[t[2]];for(let m=0;m<3;m++){const q=pos[t[m]];P[k*9+m*3]=q[0];P[k*9+m*3+1]=q[1];P[k*9+m*3+2]=q[2]}
+      const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;
+      const lam=Math.abs((nx*L_[0]+ny*L_[1]+nz*L_[2])/nl/ll);const s=lam>.72?1:lam>.45?.92:.84;SH[k*3]=SH[k*3+1]=SH[k*3+2]=c<.002?1:s});
+    gl.bindBuffer(gl.ARRAY_BUFFER,bP);gl.bufferSubData(gl.ARRAY_BUFFER,0,P);gl.bindBuffer(gl.ARRAY_BUFFER,bS);gl.bufferSubData(gl.ARRAY_BUFFER,0,SH);
+    const bg=rev?1-th/Math.PI:th/Math.PI;gl.clearColor(lerp(236,99,bg)/255,lerp(218,106,bg)/255,lerp(236,174,bg)/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,nT*3)}
+  cv.style.display='block';frame(0);
+  return tween(ms,(e,t)=>frame(t),x=>x).finally(()=>{cv.style.display='none';const ext=gl.getExtension('WEBGL_lose_context');ext&&ext.loseContext()})}
+
+/* ---------- stato del capitolo per passo ---------- */
+function ch3State(k,st){if(k<SI('acceso'))return;st.ch=3;st.season=2;st.f=null;st.legs={r1:0,r2:0,r2x:0,r3:0,r4:0,r5:0,r5b:0,r6:0};
+  st.m=R.r5[0];st.cam=followView(R.r5[0]);
+  if(k>=SI('scuola')){const e=R.r5[R.r5.length-1];st.m=e;st.legs.r5=LEG.r5.len;st.cam=followView(e)}
+  if(k>=SI('tmZoom')&&k<=SI('righello'))st.cam=k>=SI('banco')?deskOnSez(true):schoolCam();
+  if(k>=SI('segnale')){st.m=null;st.cam=followView(STOPP);st.legs.r5b=STOPD}}
+function applyCh3(k,n){
+  const sc=n==='tmZoom'?1:n==='tmBuild'?2:n==='sezionata'?3:(n==='banco'||n==='righello')?3:0;setSchool(sc);
+  if(n==='banco'||n==='righello')$('#tmUI').style.display='none';
+  setDesk(n==='banco'?1:n==='righello'?2:0);
+  const kc=SI('crumple');setNeg(k>=kc&&k<SI('strisce'));if(n==='strade'){setNegX(1);nc.set(xCam())}
+  setBars(n==='strisce'?1:['barre','stretta'].includes(n)?2:['singola','fine'].includes(n)?3:0);
+  $('#crumpleC').style.display='none';$('#trail').style.opacity='';
+  if(n==='acceso'||n==='scuola'){$('#dotM').classList.add('pulse')}}
+// esplorazione orizzontale della mappa negativa (dito o mouse), senza ritorno automatico
+{let sx=null,base=0,drag=false;const st=$('#stage');const on=()=>$('#neg').classList.contains('on')&&!$('#narr').classList.contains('on')&&!$('#barSc').classList.contains('on')&&!running;
+  st.addEventListener('pointerdown',e=>{if(!on())return;sx=e.clientX;base=nc.cx;drag=false});
+  st.addEventListener('pointermove',e=>{if(sx===null)return;const dx=e.clientX-sx;if(!drag&&Math.abs(dx)>8)drag=true;if(drag){nc.set({cx:base-dx/nc.s});clampNeg();NEGCAM={s:nc.s,cx:nc.cx,cy:nc.cy}}});
+  const up=()=>{sx=null;drag=false};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)}
+
+/* =====================================================================
+   CAPITOLO 4 — controllo: ritorno alla mappa fisica, smartphone del padre,
+   waffle delle app, rientro a casa, radar, casa sezionata
+   ===================================================================== */
+const TEXT4={rdisp:'La posizione di Marta è nuovamente disponibile.',hmov:'Marta è in movimento.',hnear:'Marta si sta avvicinando a casa.',hvic:'Marta si trova nelle vicinanze di casa.',hhome:'Marta è arrivata a casa.',hoff:'Marta ha disattivato la condivisione della posizione.'};
+Object.assign(TEXT,TEXT4);
+const EV4={fatalista:['rdisp','hhome','hoff'],discreto:['rdisp','hnear','hhome','hoff'],apprensivo:['rdisp','hmov','hnear','hvic','hhome','hoff']};
+function ev4For(k){const got=[];if(k>=SI('riappare'))got.push('rdisp');if(k>=SI('riapri'))got.push('hmov','hnear','hvic');if(k>=SI('arrivata'))got.push('hhome');if(k>=SI('spenta'))got.push('hoff');return got.filter(e=>EV4[profile].includes(e))}
+
+/* ---------- posizioni ---------- */
+// Marta ricompare poco più avanti sul percorso verso casa: nessun tratto inventato durante l'interruzione
+const REAPD=STOPD+260, REAP=R5B.at(REAPD);
+{let i=1;while(i<R5B.seg.length-1&&R5B.seg[i]<=REAPD)i++;LEG.r6=mkLeg([REAP,...R5B.P.slice(i)])}
+LEGP.r6=0;
+const HOMEP=R5B.P[R5B.P.length-1];
+const PAPA=[LM.casa.x+10,LM.casa.y-240]; // il padre, dentro casa
+const hp=i=>{const h=L.houses[i];return[h.x+h.w*.62+40,h.y-24]}; // accanto alla casa, non sopra
+// amiche e amici: presso la scuola, alcune case, e l'amica del capitolo 2 a casa sua
+const FRL=[{p:[LM.scuola.x+120,LM.scuola.y-150],c:'#787FBB'},{p:hp(6),c:'#787FBB'},{p:hp(53),c:'#787FBB'},{p:[FH.x+FH.w*.62+40,FH.y-24],c:'#5F4331'},{p:hp(23),c:'#787FBB'},{p:hp(29),c:'#787FBB'},{p:hp(67),c:'#787FBB'}];
+$('#fdots').innerHTML=FRL.map(f=>`<div class="pdot pulse fdot" style="--c:${f.c};left:${f.p[0]}px;top:${f.p[1]}px"><i class="aura"></i><i></i></div>`).join('');
+function setFriends(on){$$('#fdots .pdot').forEach(d=>d.classList.toggle('in',on))}
+function homeView(){const mob=isMobile();return mFocus((PAPA[0]+HOMEP[0])/2,(PAPA[1]+HOMEP[1])/2,mScale()*(mob?1.9:1.7))}
+function friendsView(){const mob=isMobile();const P=[...FRL.map(f=>f.p),PAPA,HOMEP];const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  const x0=Math.min(...xs)-160,x1=Math.max(...xs)+160,y0=Math.min(...ys)-200,y1=Math.max(...ys)+160;
+  const s=Math.min(vw()*.9/(x1-x0),vh()*(mob?.7:.86)/(y1-y0));return mFocus((x0+x1)/2,(y0+y1)/2,s)}
+
+/* ---------- smartphone ---------- */
+const PHN={W:1266,H:2461,cx:632.5,cy:1229.5,sx:68,sy:86,sw:1129,sh:2287};
+let PHS={x:0,y:0,r:0,k:1};
+function phSet(o){Object.assign(PHS,o);$('#phBox').style.transform=`translate(${PHS.x}px,${PHS.y}px) rotate(${PHS.r}deg) scale(${PHS.k}) translate(${-PHN.cx}px,${-PHN.cy}px)`}
+function phGo(o,ms,e=ease){const a={...PHS};return tween(ms,t=>phSet({x:lerp(a.x,o.x,t),y:lerp(a.y,o.y,t),r:lerp(a.r,o.r,t),k:a.k*Math.pow(o.k/a.k,t)}),e)}
+const R0=()=>isMobile()?0:90;
+// lo schermo del telefono copre esattamente la viewport (mappa "a schermo intero")
+function phFull(){const r=R0();const k=(r?Math.max(vw()/PHN.sh,vh()/PHN.sw):Math.max(vw()/PHN.sw,vh()/PHN.sh))*1.07;return{x:vw()/2,y:vh()/2,r,k}}
+function phMid(){return{x:vw()/2,y:vh()/2,r:90,k:Math.min(vw()*.66/PHN.H,vh()*.66/PHN.W)}}
+function phTitleBottom(){const t=$('#phTitle');return t.getBoundingClientRect().bottom||90}
+// posa finale: desktop a destra come nella scelta del profilo; mobile centrato
+function phPose(mode){const mob=isMobile();const ar=PHN.W/PHN.H;
+  if(!mob){const h=Math.min(vh()*.76,vw()*.34/ar);const k=h/PHN.H;return{x:vw()-MX()-PHN.W*k/2,y:vh()/2,r:0,k}}
+  if(mode==='home'){const h=Math.min(vh()*.6,vw()*.72/ar);const k=h/PHN.H;return{x:vw()/2,y:vh()-h/2-Math.max(14,vh()*.03),r:0,k}}
+  const h=Math.min(vh()*.44,vw()*.6/ar);const k=h/PHN.H;return{x:vw()/2,y:phTitleBottom()+14+h/2,r:0,k}}
+// icone: 4 forme originali, colori della palette, ruotate o specchiate
+const APAL=['#EC708D','#FFD35E','#56868C','#5F4331','#787FBB'];
+const APPS=[...Array(25)].map((_,i)=>({m:'app'+((i*3)%4+1),c:APAL[i%5],rot:[0,90,180,270][(i*7)%4],fl:i%3===1?-1:1}));
+const HOME=[[302.5,560],[632.5,560],[962.5,560],[302.5,900],[632.5,900],[962.5,900],[302.5,1240],[632.5,1240]];const HS=250;
+const GRID=[...Array(25)].map((_,i)=>[PHN.cx+((i%4)-1.5)*240,PHN.cy-3*240+60+Math.floor(i/4)*240]);const GS=196;
+const MAPAPP=4; // l'app della mappa: la finestra si chiude dentro questa icona
+$('#phApps').innerHTML=APPS.map((a,i)=>`<span class="app" style="--m:url(assets/${a.m}.png);--c:${a.c}"></span>`).join('');
+const AEL=$$('#phApps .app');
+function appSet(i,x,y,sz,op){const a=APPS[i],e=AEL[i];Object.assign(e.style,{width:sz+'px',height:sz+'px',transform:`translate(${x-sz/2}px,${y-sz/2}px) rotate(${a.rot}deg) scale(${a.fl},1)`});if(op!==undefined)e.style.opacity=op}
+function appCol(i,c){AEL[i].style.setProperty('--c',c||APPS[i].c)}
+function appsHome(){APPS.forEach((a,i)=>{appCol(i);if(i<8)appSet(i,...HOME[i],HS,1);else appSet(i,...GRID[i],GS,0)})}
+function appsGrid(op){APPS.forEach((a,i)=>{appCol(i);appSet(i,...GRID[i],GS,op)})}
+function winSet(t){ // 0 = schermo intero, 1 = chiusa dentro l'icona della mappa
+  const w=$('#phWin');const tg=HOME[MAPAPP];const dx=tg[0]-PHN.cx,dy=tg[1]-PHN.cy;
+  const a=sine(clamp(t/.55,0,1)),b=sine(clamp((t-.4)/.6,0,1));const sc=lerp(lerp(1,.6,a),HS/PHN.sw,b);
+  w.style.transform=`translate(${dx*(a*.25+b*.75)}px,${dy*(a*.25+b*.75)}px) scale(${sc})`;w.style.borderRadius=Math.min(240,110/sc)+'px';
+  w.style.opacity=t>=1?0:1-clamp((t-.72)/.28,0,1)}
+// fotografia della mappa (stessa inquadratura) dentro lo schermo
+function phSnap(){const r0=R0();const k0=phFull().k;const W=r0?PHN.sh:PHN.sw,H=r0?PHN.sw:PHN.sh;const cw=W*k0,ch=H*k0;
+  const cv=$('#phMap');const dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  const ctx=cv.getContext('2d');const cv_={s:mc.s,cx:mc.cx,cy:mc.cy};ctx.setTransform(dpr*cv_.s,0,0,dpr*cv_.s,dpr*(cw/2-cv_.cx*cv_.s),dpr*(ch/2-cv_.cy*cv_.s));composeFront(ctx);
+  Object.assign($('#phCv').style,{width:W+'px',height:H+'px',left:(PHN.sw-W)/2+'px',top:(PHN.sh-H)/2+'px',transform:r0?'rotate(-90deg)':''});
+  const d=$('#phDot');d.style.left=((mPos[0]-cv_.cx)*cv_.s+cw/2)/k0+'px';d.style.top=((mPos[1]-cv_.cy)*cv_.s+ch/2)/k0+'px';d.style.setProperty('--d',108*cv_.s/k0+'px')}
+function phTexts(mode){const mob=isMobile();const mx=MX();const p=phPose(mode);const pl=p.x-PHN.W*p.k/2;
+  const ph=$('#phPhrase');
+  if(mob)Object.assign(ph.style,{left:mx+'px',right:mx+'px',top:Math.max(26,vh()*.06)+'px',bottom:'auto',width:'auto',fontSize:''});
+  else{const w=pl-mx-vw()*.05;Object.assign(ph.style,{left:mx+'px',right:'auto',width:w+'px',top:'auto',bottom:Math.max(48,vh()*.1)+'px',fontSize:Math.min(vw()*.064,vh()*.105,w/5.2)+'px'})}
+  const t=$('#phTitle'),d=$('#phData'),lg=$('#phLeg'),f=$('#phFoot');
+  if(!mob){const w=pl-mx-vw()*.05;const top=clamp(vh()*.07,22,64);
+    Object.assign(t.style,{left:mx+'px',width:w+'px',top:top+'px'});Object.assign(d.style,{left:mx+'px',width:w+'px',top:vh()*.36+'px'});
+    Object.assign(lg.style,{left:mx+'px',width:w+'px',top:'auto',bottom:clamp(vh()*.03,14,30)+f.offsetHeight+22+'px'});Object.assign(f.style,{left:mx+'px',width:w+'px',top:'auto',bottom:clamp(vh()*.03,14,30)+'px'})}
+  else{Object.assign(t.style,{left:mx*.6+'px',right:mx*.6+'px',width:'auto',top:Math.max(18,vh()*.03)+'px'});const pc=phPose('chart');const pb=pc.y+PHN.H*pc.k/2;
+    Object.assign(d.style,{left:mx*.6+'px',right:mx*.6+'px',width:'auto',top:pb+12+'px'});
+    Object.assign(f.style,{left:mx*.6+'px',right:mx*.6+'px',width:'auto',top:'auto',bottom:Math.max(10,vh()*.015)+'px'});
+    Object.assign(lg.style,{left:mx*.6+'px',right:mx*.6+'px',width:'auto',top:'auto',bottom:Math.max(10,vh()*.015)+f.offsetHeight+10+'px'})}}
+const PHD={geo:{v:'43%',t:'Geolocalizzano i dispositivi dei figli',n:11,c:'#9E2A2B'},pc:{v:'55,1%',t:'Hanno attivato il parental control',n:14,c:'#F3A5B9'}};
+function phData(k){const d=PHD[k];$('#phPct').textContent=d?d.v:'';$('#phDesc').textContent=d?d.t:''}
+const AOP=.3; // opacità ridotta delle icone non evidenziate
+function setPhone(st){ // 0 spento, 1 home + frase, 2 waffle 43%, 3 waffle 55,1%
+  scene('#phSc',st>0);if(!st)return;phTexts(st===1?'home':'chart');phSet(phPose(st===1?'home':'chart'));
+  $('#phWin').style.opacity=0;winSet(1);
+  $('#phPhrase').classList.toggle('on',st===1);['#phTitle','#phLeg','#phFoot','#phData'].forEach(s=>$(s).classList.toggle('on',st>1));
+  if(st===1)appsHome();else{const d=st===2?PHD.geo:PHD.pc;appsGrid(AOP);for(let i=0;i<d.n;i++){appCol(i,d.c);AEL[i].style.opacity=1}phData(st===2?'geo':'pc')}}
+async function appsToGrid(){ // le app della home si rimpiccioliscono, si riposizionano e ne compaiono di nuove fino a 25
+  await tween(1500,e=>{for(let i=0;i<8;i++){const a=HOME[i],b=GRID[i];appSet(i,lerp(a[0],b[0],e),lerp(a[1],b[1],e),lerp(HS,GS,e),1)}},ease);
+  for(let i=8;i<25;i++){appCol(i);appSet(i,...GRID[i],GS*.6,0)}
+  await tween(1700,(e,t)=>{for(let i=8;i<25;i++){const tt=clamp((t-(i-8)/17*.7)/.3,0,1);const q=easeOut(tt);appSet(i,...GRID[i],GS*(.6+.4*q),tt)}},x=>x)}
+async function colorApps(d){for(let i=0;i<d.n;i++){appCol(i,d.c);AEL[i].style.opacity=1;await wait(300)}}
+
+/* ---------- radar ---------- */
+const RLINES=[[-0.02,-186.13],[-19.5,-185.11],[-38.78,-182.06],[-57.62,-177.01],[-75.84,-170.01],[-93.23,-161.15],[-109.59,-150.53],[-124.76,-138.25],[-138.56,-124.45],[-150.84,-109.28],[-161.46,-92.92],[-170.32,-75.53],[-177.32,-57.31],[-182.37,-38.46],[-185.42,-19.19],[-185.42,19.78],[-182.37,39.06],[-177.32,57.9],[-170.32,76.12],[-161.46,93.51],[-150.84,109.87],[-138.56,125.04],[-124.76,138.84],[-109.59,151.12],[-93.23,161.74],[-75.84,170.6],[-57.62,177.6],[-38.78,182.65],[-19.5,185.7],[-0.02,186.72],[19.47,185.7],[38.74,182.65],[57.59,177.6],[75.81,170.6],[93.2,161.74],[109.56,151.12],[124.73,138.84],[138.53,125.04],[150.81,109.87],[161.43,93.51],[170.29,76.12],[177.29,57.9],[182.34,39.06],[185.39,19.78],[185.39,-19.19],[182.34,-38.46],[177.29,-57.31],[170.29,-75.53],[161.43,-92.92],[150.81,-109.28],[138.53,-124.45],[124.73,-138.25],[109.56,-150.53],[93.2,-161.15],[75.81,-170.01],[57.59,-177.01],[38.74,-182.06],[19.47,-185.11],[-186.12,-0.02],[186.09,-0.02]]; // linee radiali dell'SVG originale (estremi esterni, centro in 0,0)
+const RR=186.11, RAD={P:{deg:281.16,r:186.11,v:'78,1%',col:'#ed718e',fill:'#f6bbc9'},Y:{deg:113.76,r:176,v:'31,6%',col:'#ffd35f',fill:'#ffd35e'}};
+{let h=`<g class="rs" id="rStruct"><circle r="185.73" fill="#464c87" opacity=".14"/><g opacity=".36">${RLINES.map(p=>`<line x1="0" y1="0" x2="${p[0]}" y2="${p[1]}" stroke="#464c87" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}</g><circle r="${RR}" fill="none" stroke="#464c87" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g>`;
+  ['P','Y'].forEach(k=>{const o=RAD[k];h+=`<g class="rs" id="rG${k}"><path id="rSec${k}" fill="${o.fill}" opacity=".52"/><path id="rArc${k}" fill="none" stroke="${o.col}" stroke-width="5.61" stroke-linecap="round"/><line id="rScanA${k}" x1="0" y1="0" stroke="${o.col}" stroke-width="9" opacity=".3" stroke-linecap="round" filter="url(#rBlur)"/><line id="rScan${k}" x1="0" y1="0" stroke="${o.col}" stroke-width="2.4" stroke-linecap="round"/><circle id="rEnd${k}" r="6.98" fill="${o.col}" stroke="#fff" stroke-width="2.27" opacity="0"/><text id="rVal${k}" class="rval" opacity="0">${o.v}</text></g>`});
+  h+=`<g class="rs" id="rRefs">${['0%','25%','50%','75%'].map(t=>`<text class="rref" data-t="${t}">${t}</text>`).join('')}</g>`;$('#radG').innerHTML=h}
+const rPt=(deg,r)=>{const a=deg*Math.PI/180;return[r*Math.sin(a),-r*Math.cos(a)]};
+function secD(deg,r){if(deg<=.05)return'';const[x,y]=rPt(deg,r);return`M0 0 L0 ${-r} A${r} ${r} 0 ${deg>180?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`}
+function arcD(deg,r){if(deg<=.05)return'';const[x,y]=rPt(deg,r);return`M0 ${-r} A${r} ${r} 0 ${deg>180?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}`}
+let RSC=1;
+function scanSet(k,deg,done){const o=RAD[k];$('#rSec'+k).setAttribute('d',secD(deg,185.73));$('#rArc'+k).setAttribute('d',arcD(deg,o.r));
+  const[x,y]=rPt(deg,o.r);['#rScan'+k,'#rScanA'+k].forEach(s=>{const l=$(s);l.setAttribute('x2',x);l.setAttribute('y2',y)});
+  const e=$('#rEnd'+k);e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('opacity',done?1:0);
+  const v=$('#rVal'+k);const fs=17/RSC;v.setAttribute('font-size',fs);v.setAttribute('stroke-width',5/RSC);v.setAttribute('text-anchor',x<0?'start':'end');v.setAttribute('x',x+(x<0?14:-14)/RSC);v.setAttribute('y',y-12/RSC);v.setAttribute('opacity',done?1:0)}
+function radGeom(){const mob=isMobile();if(mob){const R=Math.min(vw()*.34,vh()*.19);return{R,fx:vw()/2,fy:Math.max(92,vh()*.125)+34+R}}const R=Math.min(vh()*.32,vw()*.2);return{R,fx:MX()+R+66,fy:vh()*.52}}
+function radarCam(){const g=radGeom();const s=mScale()*(isMobile()?1.25:1.45);return{s,cx:PAPA[0]-(g.fx-vw()/2)/s,cy:PAPA[1]-(g.fy-vh()/2)/s}}
+function radLay(){const mob=isMobile();const g=radGeom();const p=mc.to(...PAPA);RSC=g.R/RR;
+  $('#radG').setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(${RSC})`);
+  const fs=13/RSC,off=12/RSC;$$('#rRefs text').forEach(t=>{const k=t.dataset.t;t.setAttribute('font-size',fs);
+    const pos={'0%':[0,-RR-off,'middle'],'25%':[RR+off,fs*.35,'start'],'50%':[0,RR+off+fs*.8,'middle'],'75%':[-RR-off,fs*.35,'end']}[k];t.setAttribute('x',pos[0]);t.setAttribute('y',pos[1]);t.setAttribute('text-anchor',pos[2])});
+  const T=$('#radTitle'),Lg=$('#radLeg'),F=$('#radFoot'),G=$('#radGrad');const mx=MX();
+  if(!mob){const cl=Math.max(p.x+g.R+96,vw()*.54);const w=vw()-mx-cl;
+    Object.assign(T.style,{left:cl+'px',width:w+'px',top:clamp(vh()*.08,22,70)+'px'});Object.assign(Lg.style,{left:cl+'px',width:w+'px',top:vh()*.36+'px'});
+    Object.assign(F.style,{left:cl+'px',width:w+'px',top:'auto',bottom:clamp(vh()*.04,14,34)+'px'});
+    G.style.background=`linear-gradient(90deg,#ECDAEC00 ${cl-200}px,#ECDAECD9 ${cl-30}px,#ECDAECE6 100%)`}
+  else{const m=mx*.6;Object.assign(T.style,{left:m+'px',right:m+'px',width:'auto',top:Math.max(18,vh()*.03)+'px'});
+    const lt=p.y+g.R+44;Object.assign(Lg.style,{left:m+'px',right:m+'px',width:'auto',top:lt+'px'});
+    Object.assign(F.style,{left:m+'px',right:m+'px',width:'auto',top:'auto',bottom:Math.max(10,vh()*.015)+'px'});
+    const tb=T.offsetTop+T.offsetHeight;G.style.background=`linear-gradient(180deg,#ECDAECE0 0,#ECDAECE0 ${tb+6}px,#ECDAEC00 ${tb+40}px,#ECDAEC00 ${lt-36}px,#ECDAECE6 ${lt-4}px,#ECDAECE6 100%)`}
+  ['P','Y'].forEach(k=>scanSet(k,$('#rG'+k).dataset.deg?+$('#rG'+k).dataset.deg:0,$('#rG'+k).dataset.done==='1'))}
+function rState(k,deg,done,on){const g=$('#rG'+k);g.dataset.deg=deg;g.dataset.done=done?'1':'';scanSet(k,deg,done);g.classList.toggle('on',on)}
+function setRadar(st){ // 0 spento, 1 titolo, 2 78,1%, 3 31,6%, 4 confronto
+  scene('#radSc',st>0);if(!st)return;radLay();
+  $('#radGrad').classList.add('on');$('#radTitle').classList.add('on');$('#rStruct').classList.toggle('on',st>1);$('#rRefs').classList.toggle('on',st>1);
+  rState('P',st===2||st===4?RAD.P.deg:0,st===2||st===4,st===2||st===4);rState('Y',st>=3?RAD.Y.deg:0,st>=3,st>=3);
+  $('#radLeg').classList.toggle('on',st>1);$('#rlP').classList.toggle('on',st===2||st===4);$('#rlY').classList.toggle('on',st>=3);$('#radFoot').classList.toggle('on',st>1)}
+async function scanTo(k,deg,ms){const g=$('#rG'+k);g.classList.add('on');g.dataset.done='';await tween(ms,e=>{g.dataset.deg=deg*e;scanSet(k,deg*e,false)},sine);g.dataset.deg=deg;g.dataset.done='1';scanSet(k,deg,true)}
+
+/* ---------- casa sezionata, capitolo 4 ---------- */
+const MROOM=[2800,1330],PSAL=[2090,3330]; // camera di Marta (piano superiore) e salotto del padre
+function setHouse4(state){const m=$('#mdotH'),p=$('#pdotH');
+  if(state===7||state===8){m.style.left=MROOM[0]+'px';m.style.top=MROOM[1]+'px';m.style.opacity=state===8?.22:1;m.classList.toggle('pulse',state===7);p.style.left=PSAL[0]+'px';p.style.top=PSAL[1]+'px';p.style.opacity=1;m.style.setProperty('--d','190px');p.style.setProperty('--d','190px')}
+  else{p.style.opacity=0;m.classList.add('pulse');m.style.removeProperty('--d')}}
+
+/* ---------- stato del capitolo per passo ---------- */
+function ch4State(k,st){if(k<SI('ritrova'))return;st.ch=4;st.season=0;st.f=null;st.legs={r1:0,r2:0,r2x:0,r3:0,r4:0,r5:0,r5b:STOPD,r6:0};st.m=null;st.cam=negView();
+  if(k>=SI('riappare'))st.m=REAP;
+  if(k>=SI('riapri')){st.m=HOMEP;st.legs.r6=LEG.r6.len;st.p=PAPA;st.cam=homeView()}
+  if(k>=SI('amiche'))st.cam=friendsView();
+  if(k>=SI('radarT')&&k<=SI('radar3')){st.cam=radarCam();st.free=true;st.dim=true}
+  if(k>=SI('radarEnd'))st.cam=homeView()}
+function applyCh4(k,n){
+  setPhone(n==='telefono'?1:n==='apps43'?2:n==='apps55'?3:0);
+  setRadar(n==='radarT'?1:n==='radar1'?2:n==='radar2'?3:n==='radar3'?4:0);
+  setFriends(['amiche','radarT','radar1','radar2','radar3'].includes(n));
+  setHouse4(n==='casa4'?7:n==='spenta'?8:0)}
+
+const FWD4={
+  // dal retro della mappa alla mappa fisica: stesso accartocciamento, in senso inverso
+  async ritrova(){showNotifs(false);ev=[];renderNotifs(false);
+    setNeg(true);scene('#barSc',false);setNarr(null);await wait(1500);
+    setMap(false,'ritrova','');const camv={s:nc.s,cx:nc.cx,cy:nc.cy};mc.set(camv);const cm={s:mc.s,cx:mc.cx,cy:mc.cy};
+    await Promise.all([$('#negImg'),...$$('#negItems img'),...$$('#mapItems img')].map(i=>i.decode?i.decode().catch(()=>{}):0));await wait(200);
+    let ok=false;try{const f=snap(ctx=>composeBack(ctx),camv),b=snap(ctx=>composeFront(ctx),cm);const p=crumpleGL(f,b,5000,true);
+      if(p){ok=true;await wait(60);scene('#neg',false);$('#map').classList.add('notrans');scene('#map',true);void $('#map').offsetWidth;await p}}catch(e){if(e===ABORT)throw e;console.warn('crumple',e)}
+    if(!ok){scene('#map',true);await tween(1200,e=>$('#neg').style.opacity=1-e,x=>x);$('#neg').style.opacity=''}
+    $('#map').classList.remove('notrans');scene('#neg',false);$('#crumpleC').style.display='none';await wait(700)},
+  async ritrovaNarr(){setNarr('ritrovaNarr');await wait(1100)},
+  async riappare(){setNarr(null);await wait(1100);placeDot('#dotM',...REAP);mPos=REAP;const d=$('#dotM');d.classList.add('pulse','in');
+    showNotifs(true);notify('rdisp',4);await wait(1400)},
+  // la mappa è lo schermo del telefono del padre: zoom out, rotazione (desktop), uscita dall'app
+  async telefono(){showNotifs(false);phSnap();phTexts('home');appsHome();winSet(0);$('#phWin').style.opacity=1;
+    ['#phTitle','#phLeg','#phFoot','#phData'].forEach(s=>$(s).classList.remove('on'));$('#phPhrase').classList.remove('on');
+    phSet(phFull());$('#phSc').classList.add('notrans');scene('#phSc',true);void $('#phSc').offsetWidth;$('#phSc').classList.remove('notrans');await wait(60);scene('#map',false);
+    if(!isMobile()){await phGo(phMid(),2000);await wait(250);await phGo(phPose('home'),2000)}
+    else{await phGo(phPose('home'),2400)}
+    await wait(300);await tween(1600,e=>winSet(e),x=>x);winSet(1);await wait(500);
+    $('#phPhrase').classList.add('on');await wait(1000)},
+  async apps43(){phTexts('chart');$('#phPhrase').classList.remove('on');await wait(700);
+    const p=phPose('chart');if(isMobile())await phGo(p,1100);
+    $('#phTitle').classList.add('on');await wait(700);
+    await appsToGrid();await wait(400);
+    APPS.forEach((a,i)=>AEL[i].style.opacity=AOP);await wait(800);
+    $('#phLeg').classList.add('on');$('#phFoot').classList.add('on');phData('geo');$('#phPct').style.opacity=0;$('#phDesc').style.opacity=0;$('#phData').classList.add('on');await wait(500);
+    await colorApps(PHD.geo);await wait(400);
+    $('#phPct').style.opacity=1;await wait(400);$('#phDesc').style.opacity=1;await wait(1000)},
+  async apps55(){$('#phPct').style.opacity=0;$('#phDesc').style.opacity=0;await wait(600);
+    APPS.forEach((a,i)=>{appCol(i);AEL[i].style.opacity=AOP});await wait(900);phData('pc');
+    await colorApps(PHD.pc);await wait(400);
+    $('#phPct').style.opacity=1;await wait(400);$('#phDesc').style.opacity=1;await wait(1000)},
+  // ritorno all'app della mappa, poi il padre e l'ultimo tratto di Marta verso casa
+  async riapri(){['#phTitle','#phLeg','#phFoot','#phData'].forEach(s=>$(s).classList.remove('on'));await wait(800);
+    $('#phPct').style.opacity='';$('#phDesc').style.opacity='';
+    for(let i=0;i<25;i++)appCol(i);
+    await tween(1500,e=>{for(let i=0;i<25;i++){if(i<8){const a=GRID[i],b=HOME[i];appSet(i,lerp(a[0],b[0],e),lerp(a[1],b[1],e),lerp(GS,HS,e),lerp(AOP,1,e))}else appSet(i,...GRID[i],GS*(1-.4*e),AOP*(1-e))}},ease);
+    await wait(300);
+    setMap(false,'apps55','');phSnap();winSet(1);$('#phWin').style.opacity=1;
+    if(!isMobile()){const a={...PHS},m=phMid();await tween(2300,(e,t)=>{const q=ease(t);phSet({x:lerp(a.x,m.x,q),y:lerp(a.y,m.y,q),r:lerp(a.r,m.r,q),k:a.k*Math.pow(m.k/a.k,q)});winSet(1-sine(clamp((t-.3)/.7,0,1)))},x=>x)}
+    else{await tween(1500,e=>winSet(1-e),x=>x)}
+    winSet(0);await wait(200);await phGo(phFull(),1900);
+    // la mappa torna a schermo intero
+    setMap(true,'apps55','');$('#map').classList.add('notrans');scene('#map',true);void $('#map').offsetWidth;$('#map').classList.remove('notrans');
+    $('#phSc').classList.add('notrans');scene('#phSc',false);void $('#phSc').offsetWidth;$('#phSc').classList.remove('notrans');
+    await wait(500);placeDot('#dotP',...PAPA);$('#dotP').classList.add('in');await wait(1000);
+    // allarga leggermente l'inquadratura solo se il padre non è ben visibile
+    const q=mc.to(...PAPA),pad=Math.max(60,108*mc.s),top=isMobile()?110:pad;
+    if(q.x<pad||q.x>vw()-pad||q.y<top||q.y>vh()-pad){const xs=[PAPA[0],REAP[0]],ys=[PAPA[1],REAP[1]];const s=Math.min(mc.s,vw()*.7/(Math.max(...xs)-Math.min(...xs)+300),vh()*.62/(Math.max(...ys)-Math.min(...ys)+300));
+      await mc.go(mFocus((xs[0]+xs[1])/2,(ys[0]+ys[1])/2,s),1500)}
+    showNotifs(true);await wait(400);const said={};const say=(k,at,e)=>{if(e>=at&&!said[k]){said[k]=1;notify(k,4)}};
+    await walk(LEG.r6,0,LEG.r6.len,8200,{ch:4,camA:.04,onP:e=>{say('hmov',.1,e);say('hnear',.48,e);say('hvic',.8,e)}});
+    await wait(300);await mc.go(homeView(),1300);await wait(500)},
+  async controllare(){showNotifs(false);setNarr('controllare');await wait(1100)},
+  async arrivata(){setNarr(null);await wait(1100);showNotifs(true);notify('hhome',4);await wait(1200)},
+  async amiche(){await mc.go(friendsView(),2000);await wait(300);
+    for(const d of $$('#fdots .pdot')){d.classList.add('in');await wait(600)}await wait(700)},
+  async radarT(){showNotifs(false);mc.free=true;setRadar(0);
+    await Promise.all([mc.go(radarCam(),2100),wait(300).then(()=>$('#mapWorld').classList.add('dim'))]);
+    setRadar(1);$('#radTitle').classList.remove('on');$('#radGrad').classList.remove('on');void $('#radSc').offsetWidth;
+    $('#radGrad').classList.add('on');await wait(400);$('#radTitle').classList.add('on');await wait(900)},
+  async radar1(){$('#rStruct').classList.add('on');$('#rRefs').classList.add('on');await wait(1000);
+    await scanTo('P',RAD.P.deg,4200);await wait(300);$('#radLeg').classList.add('on');$('#rlP').classList.add('on');await wait(500);$('#radFoot').classList.add('on');await wait(1000)},
+  async radar2(){$('#rGP').classList.remove('on');$('#rlP').classList.remove('on');await wait(900);rState('P',0,false,false);
+    await scanTo('Y',RAD.Y.deg,2600);await wait(300);$('#rlY').classList.add('on');await wait(1200)},
+  async radar3(){rState('P',0,false,true);await scanTo('P',RAD.P.deg,3800);await wait(300);$('#rlP').classList.add('on');await wait(1400)},
+  async radarEnd(){['#radTitle','#radLeg','#radFoot'].forEach(s=>$(s).classList.remove('on'));await wait(500);
+    $('#rGP').classList.remove('on');$('#rGY').classList.remove('on');await wait(700);$('#rStruct').classList.remove('on');$('#rRefs').classList.remove('on');
+    setFriends(false);$('#mapWorld').classList.remove('dim');$('#radGrad').classList.remove('on');await wait(1000);scene('#radSc',false);
+    mc.free=false;await mc.go(homeView(),1500);showNotifs(true);await wait(400)},
+  // zoom nella casa sezionata: Marta in camera, il padre in salotto
+  async casa4(){await mc.go(casaZoom(),1800);
+    setHouse(7);const m=$('#mdotH'),p=$('#pdotH');m.style.opacity=0;p.style.opacity=0;hc.set(houseOnMap());
+    $('#house').style.transition='none';scene('#house',true);$('#house').style.opacity=0;void $('#house').offsetWidth;$('#house').style.transition='';
+    await tween(1000,e=>{$('#house').style.opacity=e},x=>x);$('#house').style.opacity='';scene('#map',false);
+    await Promise.all([hc.go(houseOver(),2300,ease),wait(1200).then(()=>{m.style.opacity=1;p.style.opacity=1})]);await wait(1200)},
+  async spenta(){const m=$('#mdotH');m.classList.remove('pulse');m.style.transition='opacity 1.8s ease';await wait(50);m.style.opacity=.22;await wait(1900);m.style.transition='';
+    notify('hoff',4);await wait(1000)}
+};
+
+/* ---------- stati ---------- */
+const DOOR_STEPS=['doors','doorsOpen'],CAMP_STEPS=['campana','turn1','turn2'],LEAF_STEPS=['leaves','age11','age13','age15','leavesAll'];
+function applyState(k){
+  const n=STEPS[k];
+  $('#cover').classList.toggle('on',k===0);$('#cover').classList.toggle('gone',k>0);$('#cover').toggleAttribute('inert',k>0);
+  setHouse(n==='house'?1:n==='phone'?2:n==='ask'?3:n==='salotto'?4:n==='bedroom'?5:n==='casa4'?7:n==='spenta'?8:0);
+  setWaffle(n==='ogni'?1:n==='question'?2:0);
+  const MAP4=['ritrova','ritrovaNarr','riappare','riapri','controllare','arrivata','amiche','radarT','radar1','radar2','radar3','radarEnd'];
+  const mapOn=(k>=SI('map')&&!['salotto','bedroom'].includes(n)&&k<SI('crumple'))||MAP4.includes(n);
+  setMap(mapOn,n,DOOR_STEPS.includes(n)?'nonniZoom':CAMP_STEPS.includes(n)?'road':n==='pausa'||LEAF_STEPS.includes(n)?'park':n==='winter'?'final':'');
+  scene('#chart',DOOR_STEPS.includes(n));setDoors(n==='doorsOpen'?4:0,false);
+  setCamp(n==='campana'?1:n==='turn1'?2:n==='turn2'?3:0);
+  setLeaves(LEAF_STEPS.includes(n)?1:0,n==='leaves'?0:n==='age11'?1:n==='age13'?2:n==='age15'?3:n==='leavesAll'?'all':0);
+  setNarr(NARR[n]&&!['ogni'].includes(n)?n:null,n==='question',DIGI.includes(n));
+  if(n==='salotto')$('#mdotH').style.opacity=0;
+  ev=evFor(n);renderNotifs(false);showNotifs(['walk1','mapback','walk2','parco','together','home','salotto','acceso','scuola','ritorno','segnale','crumple','riappare','riapri','arrivata','amiche','radarEnd','casa4','spenta'].includes(n));
+  applyCh3(k,n);applyCh4(k,n);
+}
+const FWD={
+  async house(){$('#cover').classList.add('gone');$('#cover').classList.remove('on');setHouse(1);const o=houseOver();hc.set({...o,cy:o.cy-vh()*.35/o.s});await hc.go(o,1300,easeOut)},
+  async phone(){placeTexts();await hc.go(sofaCam(),1500);phoneRot(true);
+    const pc=phoneCam('center');
+    await Promise.all([hc.go(pc,1700),tween(1700,e=>{$('#houseImg').style.opacity=1-clamp((e-.35)/.5,0,1)},x=>x)]);uiSync=true;placePhoneUI();$('#phoneUI').classList.add('on');await wait(500);
+    await hc.go(phoneCam('side'),1300);$('#phrase0').classList.add('on');await wait(700)},
+  async ask(){$('#phrase0').classList.remove('on');await wait(800);$('#q1').classList.add('on');await wait(900);
+    const bs=$$('.ans');for(const b of bs){b.classList.add('in');await wait(380)}$('#hint2').style.display='';await wait(300)},
+  // un solo scroll: frase per ~4,5 s, poi il waffle si costruisce da solo (2025)
+  async ogni(){setNarr('ogni');await wait(1000);setHouse(0);setNarr('ogni');await wait(3500);
+    setWaffle(1);cells.forEach(c=>cellPos(c,c.gx,c.gy+18,.6,0));$('#wui').style.opacity=0;setNarr(null);await wait(500);
+    await tween(1500,t=>{$('#wui').style.opacity=t;cells.forEach((c,i)=>{const tt=Math.max(0,Math.min(1,t*1.8-((i*7)%100)/100*.8));const e=easeOut(tt);cellPos(c,c.gx,c.gy+18*(1-e),.6+.4*e,tt)})},x=>x);$('#wui').style.opacity=''},
+  async question(){$('#wui').classList.add('fade');cells.forEach(c=>c.el.style.opacity=.07);await wait(500);setNarr('question',true);await wait(1000)},
+  async map(){await flight()},
+  async tragitto(){setNarr('tragitto');await wait(1100)},
+  async walk1(){setNarr(null);await wait(700);ev=[];renderNotifs(false);showNotifs(true);
+    if(EV1[profile].includes('dep')){notify('dep',1);await wait(700)}let mid=false;
+    await walk(LEG.r1,0,LEG.r1.len,8200,{ch:1,onP:e=>{if(!mid&&e>=.5){mid=true;notify('mid',1)}}});
+    await wait(300);notify(profile==='apprensivo'?'arrA':'arr',1);await wait(900)},
+  async doors(){showNotifs(false);await mc.go(mapNonniZoom(),1800);sizeDoors();setDoors(0,false);scene('#chart',true);await wait(800)},
+  async doorsOpen(){const cols=$$('.dcol');for(let i=0;i<cols.length;i++){cols[i].classList.add('open');cols[i].querySelector('.leaf').alt='Porta aperta';await wait(900)}await wait(1500)},
+  async mapback(){scene('#chart',false);mc.set(mapNonniZoom());await wait(500);showNotifs(true);const p=focusPt('nonni');
+    await mc.go(mFocus(p[0],p[1]),1700);await tween(3200,e=>setSeason(e),x=>x);await wait(200)},
+  // Marta lascia i nonni, l'amica esce di casa: si incontrano sulla strada prima del parco
+  async walk2(){ev=[];renderNotifs(true);await wait(400);LEGP.r1=0;drawLegs(2);
+    placeDot('#dotF',...FHOME);$('#dotF').classList.add('in');notify('ldep',2);await wait(600);let mid=false;
+    const fStart=Math.max(0,DMEET-FOUT2.len*1.15);
+    await walk(LEG.r2,0,DMEET,7600,{ch:2,onP:(e,d)=>{if(!mid&&e>=.5){mid=true;notify('lmov',2)}
+      const fd=clamp((d-fStart)/(DMEET-fStart)*FOUT2.len,0,FOUT2.len);const[x,y]=FOUT2.at(fd);const k=clamp((fd-FOUT2.len*.8)/(FOUT2.len*.2),0,1);placeDot('#dotF',x+FOFF[0]*k,y+FOFF[1]*k)}});
+    placeDot('#dotF',MEETP[0]+FOFF[0],MEETP[1]+FOFF[1]);await wait(900)},
+  async regole(){showNotifs(false);setNarr('regole');await wait(1100)},
+  async campana(){setNarr(null);await wait(600);await mc.go(roadZoom(),1700);
+    setCamp(0);scene('#campSc',true);sizeCamp();await wait(1100);
+    $('#jdF').classList.add('on');$('#jdM').classList.add('on');jd('#jdF',START_F);jd('#jdM',START_M);
+    const nums=$$('.cnum');await tween(2200,e=>{$('#cline').style.clipPath=`inset(${(1-e)*100}% 0 0 0)`;nums.forEach((s,i)=>s.classList.toggle('on',CP.cells[i].y/CP.H>1-e))},x=>x)},
+  async turn1(){await wait(300);await hop('#jdF',START_F,cpos(0),560);fillCell(0,BR,true);for(let i=1;i<5;i++){await hop('#jdF',cpos(i-1),cpos(i));fillCell(i,BR,true)}await wait(450);
+    await glide('#jdF',cpos(4),START_F,1300);await wait(300);$('#rowA').classList.add('on');await wait(800)},
+  async turn2(){await wait(300);await hop('#jdM',START_M,cpos(0),560);for(let i=1;i<10;i++){await hop('#jdM',cpos(i-1),cpos(i),i<5?420:520);if(i>=5)fillCell(i,PK,true)}await wait(450);
+    await glide('#jdM',cpos(9),START_M,1600);await wait(300);$('#rowB').classList.add('on');await wait(800)},
+  // fine della campana: si torna alla mappa nel punto d'incontro e si riparte verso il parco
+  // dopo la campana: leggero zoom out, compaiono le strisce, le due amiche attraversano ed entrano nel parco
+  async parco(){scene('#campSc',false);mc.set(roadZoom());await wait(800);showNotifs(true);
+    await mc.go(crossView(),1800);$('#xing2').classList.add('on');await wait(1000);
+    const X=LEG.r2x,F0=[MEETP[0]+FOFF[0],MEETP[1]+FOFF[1]],F1=[L.meet[0]+FOFF[0],L.meet[1]+FOFF[1]];
+    await walk(X,0,X.len,7600,{ch:2,follow:false,onP:(e,d)=>{const q=X.at(Math.max(0,d-140));const a=sine(clamp(e/.12,0,1)),b=sine(clamp((e-.86)/.14,0,1));
+      const fx=lerp(lerp(F0[0],q[0],a),F1[0],b),fy=lerp(lerp(F0[1],q[1],a),F1[1],b);placeDot('#dotF',fx,fy)}});
+    placeDot('#dotF',...F1);await wait(400);notify('lpark',2);await wait(1000)},
+  async pausa(){showNotifs(false);await Promise.all([mc.go(parkZoom(),1800),tween(1800,e=>{const d=e*LEG.r3.len;const[x,y]=LEG.r3.at(d);placeDot('#dotM',x,y);placeDot('#dotF',x+FOFF[0],y+FOFF[1]);LEGP.r3=Math.max(LEGP.r3,d);drawLegs(2)},sine)]);
+    await wait(300);setNarr('pausa');await wait(1200)},
+  async leaves(){setLeaves(1,0);scene('#leafSc',false);await wait(30);setNarr(null);scene('#leafSc',true);sizeLeaves();await wait(1000)},
+  async age11(){if(isMobile())setLeaves(1,0);await wait(isMobile()?500:0);await growLeaves(0);await wait(400)},
+  async age13(){if(isMobile()){setLeaves(1,1);$$('.tcol')[0].classList.add('prev');$$('.tcol')[1].classList.remove('hid','prev');await wait(800)}await growLeaves(1);await wait(400)},
+  async age15(){if(isMobile()){$$('.tcol')[1].classList.add('prev');$$('.tcol')[2].classList.remove('hid','prev');await wait(800)}await growLeaves(2);await wait(400)},
+  async leavesAll(){const sc=$('#leafSc');sc.style.opacity=0;await wait(500);setLeaves(1,'all');sc.style.opacity='';await wait(700)},
+  async together(){scene('#leafSc',false);mc.set(parkZoom());await wait(500);showNotifs(true);
+    const p=focusPt('trees3');await mc.go(mFocus(p[0],p[1]),1500);notify('linp',2);let out=false;
+    await walk(LEG.r4,0,SPLIT,7000,{ch:2,friend:true,onP:(e,d)=>{if(!out&&mPos[0]<3270){out=true;notify('lexit',2)}}});
+    // l'amica torna alla sua casa, senza scia
+    await tween(1800,e=>{const[x,y]=SPUR.at(e*SPUR.len);placeDot('#dotF',x,y)},sine);$('#dotF').classList.remove('in');await wait(500)},
+  async home(){notify('lmov2',2);await walk(LEG.r4,SPLIT,LEG.r4.len,6800,{ch:2});await wait(300);notify('lhome',2);await wait(1000)},
+  async salotto(){await mc.go(casaZoom(),1800);
+    setHouse(1);$('#house').style.transition='none';scene('#house',true);phone.style.opacity=0;$('#house').style.opacity=0;void $('#house').offsetWidth;$('#house').style.transition='';
+    await tween(1000,e=>{$('#house').style.opacity=e},x=>x);$('#house').style.opacity='';scene('#map',false);
+    setMdotH(0,true);await wait(500);
+    const k=salottoCam();await Promise.all([hc.go(k,2600),tween(2600,e=>setMdotH(e,true),sine)]);
+    const d=$('#mdotH');d.classList.remove('pulse');await wait(700);d.style.opacity=0;await wait(900);notify('loff',2);await wait(900);d.classList.add('pulse')},
+  async bedroom(){showNotifs(false);await hc.go(bedroomCam(),2000);await wait(300);$('#houseAdo').style.opacity=1;await wait(1700)},
+  async winter(){await hc.go(houseOver(),1600);
+    setMap(true,'winter','');setSeason(1);mc.set(casaZoom());$('#map').style.opacity=0;await wait(30);
+    await tween(1100,e=>{$('#map').style.opacity=e},x=>x);$('#map').style.opacity='';scene('#house',false);
+    await Promise.all([mc.go(mapFinal(),3200),tween(3400,e=>setSeason(1+e),x=>x)]);await wait(300)},
+  /* ===== capitolo 3 ===== */
+  // il puntino si riaccende nel salotto, va alla porta, la casa torna sulla mappa
+  async acceso(){showNotifs(false);ev=[];renderNotifs(false);
+    await mc.go(casaZoom(),1700);
+    setHouse(6);$('#mdotH').style.opacity=0;setMdotH(1,false);scene('#house',true);hc.set(houseOnMap());
+    await tween(900,e=>{$('#map').style.opacity=1-e},x=>x);scene('#map',false);$('#map').style.opacity='';
+    await hc.go(salottoCam(),2000);await wait(300);
+    const d=$('#mdotH');d.classList.add('pulse');setMdotH(1,true);await wait(500);showNotifs(true);notify('on',3);await wait(1300);
+    await tween(1900,e=>setMdotH(1-e,true),sine);await wait(200);
+    // zoom out: la casa sezionata si riduce sulla casa della mappa, il puntino resta sulla porta
+    mc.set(casaZoom());await hc.go(houseOnMap(),1800);
+    const dw=doorWorld();placeDot('#dotM',...dw);$('#dotM').classList.add('in','pulse');instant($('#dots'));
+    setMap(true,'acceso','');mc.set(casaZoom());placeDot('#dotM',...dw);$('#map').style.opacity=0;await wait(30);
+    await tween(900,e=>{$('#map').style.opacity=e;d.style.opacity=1-e},x=>x);$('#map').style.opacity='';scene('#house',false);setHouse(0);
+    await tween(700,e=>placeDot('#dotM',lerp(dw[0],R.r5[0][0],e),lerp(dw[1],R.r5[0][1],e)),sine);mPos=R.r5[0];await wait(200)},
+  async scuola(){await mc.go(followView(R.r5[0]),1500);
+    notify('sdep',3);await wait(500);let mid=false;
+    await walk(LEG.r5,0,LEG.r5.len,8200,{ch:3,onP:e=>{if(!mid&&e>=.45){mid=true;notify('smov',3)}}});
+    await wait(300);notify('sarr',3);await wait(1000)},
+  async sai(){showNotifs(false);setNarr('sai');await wait(1100)},
+  async tmZoom(){setSchool(0);$('#schPos').style.opacity=1;$('#tmUI').style.display='';setNarr(null);await wait(700);
+    await Promise.all([mc.go(schoolCam(),2000),tween(2000,e=>{$('#veil').style.opacity=clamp((e-.25)/.6,0,1)},x=>x)]);
+    $('#dotM').classList.remove('in');await wait(200);
+    await tween(1200,e=>{$('#tm1').style.opacity=e;$('#schPos').style.opacity=1-e},x=>x);await wait(400)},
+  async tmBuild(){placeTmUI();$('#tmTitle').classList.add('on');await tween(1000,e=>{$('#tm2').style.opacity=e;$('#tm1').style.opacity=1-e},x=>x);await wait(300);
+    $('#tmLeg').classList.add('on');
+    for(const a of AREAS){$(`#tmLeg li[data-k=${a.k}]`).classList.add('on');await tween(1300,e=>setArea(a,e),sine);$('#tmP_'+a.k).classList.add('on');await wait(450)}
+    $('#tmFoot').classList.add('on');await wait(900)},
+  async sezionata(){['#tmTitle','#tmLeg','#tmFoot'].forEach(s=>$(s).classList.remove('on'));AREAS.forEach(a=>$('#tmP_'+a.k).classList.remove('on'));await wait(700);
+    await tween(1400,e=>{$('#sez').style.opacity=e;$('#tm2').style.opacity=1-e;AREAS.forEach(a=>$('#tmA_'+a.k).style.opacity=1-e)},x=>x);$('#tmUI').style.display='none';await wait(800)},
+  async banco(){await mc.go(deskOnSez(false),1600);await wait(250);await mc.go(deskOnSez(true),1500);
+    const rv=rulerView();drawRulerLabels(rv.S);setRuler(0);$('#rQ').classList.remove('on');$('#rFoot').classList.remove('on');$('#rWrap').style.opacity=0;
+    deskSet(deskFull());scene('#deskSc',true);await wait(900);
+    await deskGo(rv.v,2600);
+    await wait(100);
+    await tween(900,e=>{$('#rWrap').style.opacity=e},x=>x);
+    $('#rQ').classList.add('on');await wait(500);$('#rFoot').classList.add('on');await wait(700)},
+  async righello(){const w=X40-1000;await tween(2600,e=>$('#rClipR').setAttribute('width',w*e),x=>x);await wait(250);
+    $('#r40g').classList.add('on');await wait(700);
+    const a=$('#rArrow');const L_=a.getTotalLength();a.style.strokeDasharray=L_;a.style.strokeDashoffset=L_;$('#rArrowG').classList.add('on');
+    await tween(1100,e=>a.style.strokeDashoffset=L_*(1-e),easeOut);a.style.strokeDasharray='';a.style.strokeDashoffset='';await wait(300);
+    $('#rOltreG').classList.add('on');await wait(900)},
+  // righello → banco → scuola → mappa
+  async ritorno(){$('#rQ').classList.remove('on');$('#rFoot').classList.remove('on');['#r40g','#rArrowG','#rOltreG'].forEach(s=>$(s).classList.remove('on'));await wait(400);
+    await Promise.all([deskGo(deskFull(),1800),tween(900,e=>{$('#rWrap').style.opacity=1-e},x=>x)]);
+    mc.set(deskOnSez(true));setSchool(3);$('#tmUI').style.display='none';
+    await tween(800,e=>{$('#deskSc').style.opacity=1-e},x=>x);scene('#deskSc',false);$('#deskSc').style.opacity='';
+    await mc.go(schoolCam(),1500);
+    $('#schPos').style.opacity=0;await tween(900,e=>{$('#schPos').style.opacity=e;$('#sez').style.opacity=1-e},x=>x);
+    await tween(800,e=>$('#veil').style.opacity=1-e,x=>x);$('#schPos').style.opacity=0;
+    const e5=R.r5[R.r5.length-1];placeDot('#dotM',...e5);$('#dotM').classList.add('in');
+    await mc.go(followView(e5),1500);showNotifs(true);await wait(400)},
+  // Marta esce da scuola; a metà strada la posizione smette di aggiornarsi
+  async segnale(){buildNeg();notify('sout',3);await wait(700);let mid=false;
+    await walk(R5B,0,STOPD,5600,{ch:3,keepTrail:true,onP:e=>{if(!mid&&e>=.4){mid=true;notify('smov2',3)}}});
+    // si ferma di colpo (l'aura continua a pulsare), poi sparisce: la camera resta immobile
+    const tr=$('#trail');tween(3200,e=>tr.style.opacity=1-e,x=>x);
+    await wait(3000);
+    const dm=$('#dotM');dm.style.transition='none';dm.classList.remove('in');void dm.offsetWidth;dm.style.transition='';
+    trail(R5B,0,false);tr.style.opacity='';await wait(450);notify('lost',3);
+    // 7 secondi di mappa ferma, uguali per tutti i profili
+    if(profile==='apprensivo'){await wait(4500);notify('loc',3);await wait(2700)}else await wait(7200)},
+  // la mappa si accartoccia e si riapre sul retro, nella stessa inquadratura
+  async crumple(){showNotifs(false);buildNeg();await Promise.all([$('#negImg'),...$$('#negItems img')].map(i=>i.decode?i.decode().catch(()=>{}):0));await wait(550);
+    const camv={s:mc.s,cx:mc.cx,cy:mc.cy};NEGCAM=camv;
+    let ok=false;try{const f=snap(ctx=>composeFront(ctx),camv),b=snap(ctx=>composeBack(ctx),camv);const p=crumpleGL(f,b,5200);
+      if(p){ok=true;await wait(60);scene('#map',false);await p}}catch(e){if(e===ABORT)throw e;console.warn('crumple',e)}
+    setNeg(true);$('#neg').classList.add('notrans');void $('#neg').offsetWidth;
+    if(!ok){$('#neg').style.opacity=0;$('#neg').classList.remove('notrans');await tween(1200,e=>$('#neg').style.opacity=e,x=>x);$('#neg').style.opacity=''}
+    $('#neg').classList.remove('notrans');scene('#map',false);$('#crumpleC').style.display='none';
+    // la mappa negativa resta visibile circa 4 s prima della frase
+    await wait(500);renderNotifs(false);showNotifs(true);
+    await wait(1600);if(profile==='apprensivo')notify('ten',3);await wait(2300)},
+  async mappaNarr(){showNotifs(false);if(profile==='apprensivo'&&!ev.includes('ten')){ev.push('ten');renderNotifs(false)}setNarr('mappaNarr',false,true);await wait(1100)},
+  // ritorno alla mappa negativa: compare un attraversamento pedonale, zoom molto morbido sulle cinque strisce
+  async strade(){setNeg(true);setNarr(null);await wait(1300);
+    await tween(1100,e=>$('#negX').style.opacity=e,x=>x);await wait(300);
+    const a0={s:nc.s,cx:nc.cx,cy:nc.cy},t=xCam();const p0=nc.to(...NX.c);
+    await tween(4800,e=>{const s_=a0.s*Math.pow(t.s/a0.s,e);const px_=lerp(p0.x,vw()/2,e),py_=lerp(p0.y,vh()/2,e);nc.set({s:s_,cx:NX.c[0]-(px_-vw()/2)/s_,cy:NX.c[1]-(py_-vh()/2)/s_})},sine);
+    await wait(500)},
+  // isolamento delle strisce e trasformazione nel bar chart
+  async strisce(){setNeg(true);setNegX(1);nc.set(xCam());await wait(400);
+    const hs=$$('#negItems img');await tween(1300,(e,t)=>hs.forEach((h,i)=>h.style.opacity=clamp(1-(t*1.6-(i%9)/9*.6),0,1)),x=>x);
+    // la strada si dissolve, le strisce passano dal blu al lilla per restare visibili sul fondo #636AAE
+    const P=$$('#negX polygon');const c0=[99,106,174],c1=[236,218,236];
+    await tween(1600,e=>{$('#negImg').style.opacity=1-e;$('#negRoads').style.opacity=1-e;const c=c0.map((v,i)=>Math.round(lerp(v,c1[i],e)));P.forEach(p=>p.style.fill=`rgb(${c})`)},x=>x);
+    await wait(300);
+    // passaggio alle stesse forme in coordinate schermo
+    layoutBars();scene('#barSc',true);$('#barSc').classList.add('notrans');
+    $('#bars').style.display='';$('#single').style.display='none';$$('#bars .fd,#bars .bLine').forEach(x=>x.classList.remove('on'));BARS.forEach((b,i)=>{$('#bB'+i).style.opacity=0;maskMain('b',i,0)});
+    const svg=$('#morph');svg.innerHTML='';
+    const ST=XS.map((poly,j)=>{const W=poly.slice(0,4).map(q=>{const w=xWorld(q);const o=nc.to(w[0],w[1]);return[o.x,o.y]});
+      const cx=W.reduce((s,p)=>s+p[0],0)/4,cy=W.reduce((s,p)=>s+p[1],0)/4;
+      const lft=W.filter(p=>p[0]<cx),rgt=W.filter(p=>p[0]>=cx);const ml=[(lft[0][0]+lft[1][0])/2,(lft[0][1]+lft[1][1])/2],mr=[(rgt[0][0]+rgt[1][0])/2,(rgt[0][1]+rgt[1][1])/2];
+      const th=Math.atan2(mr[1]-ml[1],mr[0]-ml[0]),len=Math.hypot(mr[0]-ml[0],mr[1]-ml[1]);
+      const hh=W.reduce((s,p)=>s+Math.abs(-(p[0]-cx)*Math.sin(th)+(p[1]-cy)*Math.cos(th)),0)/4*2;
+      const loc=W.map(p=>{const dx=p[0]-cx,dy=p[1]-cy;return[(dx*Math.cos(th)+dy*Math.sin(th))/len,(-dx*Math.sin(th)+dy*Math.cos(th))/hh]});
+      const el=document.createElementNS('http://www.w3.org/2000/svg','polygon');svg.appendChild(el);const row=BL.rows[j];
+      return{cx,cy,th,len,hh,loc,el,row}});
+    const gy=ST.reduce((s,o)=>s+o.cy,0)/5;
+    const draw=(o,c,th,len,hh)=>o.el.setAttribute('points',o.loc.map(([u,v])=>{const x=u*len,y=v*hh;return(c[0]+x*Math.cos(th)-y*Math.sin(th)).toFixed(1)+','+(c[1]+x*Math.sin(th)+y*Math.cos(th)).toFixed(1)}).join(' '));
+    ST.forEach(o=>draw(o,[o.cx,o.cy],o.th,o.len,o.hh));
+    scene('#neg',false);await wait(30);$('#barSc').classList.remove('notrans');
+    // separazione → rotazione e riposizionamento → allungamento (sfalsati)
+    await tween(4600,(e,t)=>ST.forEach((o,j)=>{const d=j*.045;const t1=sine(clamp((t-d)/.26,0,1)),t2=sine(clamp((t-.2-d)/.42,0,1)),t3=sine(clamp((t-.56-d)/.34,0,1));
+      const sep=[o.cx,o.cy+(o.cy-gy)*.9*t1];const len=lerp(o.len,o.row.F,t3),hh=lerp(o.hh,o.row.h*.78,Math.max(t2*.4,t3));
+      const tgt=[o.row.x+lerp(o.len,o.row.F,t3)/2,o.row.y+o.row.h/2];const c=[lerp(sep[0],tgt[0],t2),lerp(sep[1],tgt[1],t2)];
+      draw(o,c,lerp(o.th,0,t2),len,hh)}),x=>x);
+    // le strisce diventano le forme illustrate a lunghezza piena
+    BARS.forEach((b,i)=>{const box=$('#bB'+i);box.style.opacity=0;box.querySelector('.bPie').style.opacity=1});
+    await tween(1000,e=>{ST.forEach(o=>o.el.style.opacity=1-e);BARS.forEach((b,i)=>$('#bB'+i).style.opacity=e)},x=>x);
+    svg.innerHTML='';await wait(400);$('#bTitle').classList.add('on');await wait(900)},
+  async barre(){$('#bTitle').classList.add('on');await wait(700);$$('#bars .bScale,#bars .bLine').forEach(x=>x.classList.add('on'));await wait(600);
+    for(let i=0;i<BARS.length;i++){const pie=$('#bB'+i+' .bPie');await tween(500,e=>pie.style.opacity=lerp(1,.4,e),x=>x);$('#bD'+i).classList.add('on');await wait(350);
+      await tween(1500,e=>maskMain('b',i,e),x=>x);$('#bP'+i).classList.add('on');await wait(500)}
+    $('#bFoot').classList.add('on');await wait(900)},
+  async stretta(){setNarr('stretta',false,true);await wait(1100)},
+  // cinque strade → una sola strada che si restringe → 29%
+  async singola(){setBars(2);setNarr(null);await wait(800);
+    ['#bTitle','#bFoot'].forEach(s=>$(s).classList.remove('on'));$$('#bars .bScale,#bars .bLine,#bars .bDesc,#bars .bPct').forEach(x=>x.classList.remove('on'));
+    await tween(700,e=>BARS.forEach((b,i)=>$('#bB'+i+' .bPie').style.opacity=.4*(1-e)),x=>x);
+    await tween(700,e=>BARS.forEach((b,i)=>{if(i)$('#bB'+i).style.opacity=1-e}),x=>x);
+    const box=$('#bB0'),r=BL.rows[0];const S=BL.single;
+    // ingrandimento
+    const W1=vw()*(isMobile()?1.05:.96),k1=W1/r.F;const c0=[r.x,r.y+r.h/2];const c1=[(vw()-W1)/2,vh()*.5];
+    const setT=(x,y,kx,ky)=>{box.style.transform=`translate(${x-r.x}px,${y-(r.y+r.h/2)}px) scale(${kx},${ky})`};box.style.transformOrigin=`0 50%`;
+    await tween(1600,e=>setT(lerp(c0[0],c1[0],e),lerp(c0[1],c1[1],e),lerp(1,k1,e),lerp(1,k1,e)),ease);await wait(250);
+    // compressione verticale: la strada si fa stretta
+    const ky2=(S.h*.62)/r.h;await tween(1700,e=>setT(c1[0],c1[1],k1,lerp(k1,ky2,e)),ease);await wait(250);
+    // evolve nella forma del nuovo grafico (29%)
+    const sb=$('#sB0');$('#bars').style.display='';$('#single').style.display='';['#sTitle','#sFoot','#sP0','#sSub'].forEach(s=>$(s).classList.remove('on'));$$('#single .bScale,#single .bLine').forEach(x=>x.classList.remove('on'));
+    maskMain('s',0,0);sb.style.opacity=0;sb.querySelector('.bPie').style.opacity=1;
+    const sx=S.F/r.F;
+    await tween(1500,e=>{setT(lerp(c1[0],S.x,e),lerp(c1[1],S.y+S.h/2,e),lerp(k1,sx,e),lerp(ky2,S.h/r.h,e));box.style.opacity=1-sine(clamp((e-.3)/.6,0,1));sb.style.opacity=sine(clamp((e-.3)/.6,0,1))},ease);
+    box.style.opacity=0;$('#bars').style.display='none';await wait(300);
+    await tween(700,e=>sb.querySelector('.bPie').style.opacity=lerp(1,.4,e),x=>x);
+    $('#sTitle').classList.add('on');await wait(600);$$('#single .bScale,#single .bLine').forEach(x=>x.classList.add('on'));await wait(500);
+    await tween(1700,e=>maskMain('s',0,e),x=>x);$('#sP0').classList.add('on');await wait(500);$('#sSub').classList.add('on');await wait(500);$('#sFoot').classList.add('on');await wait(900)},
+  async fine(){setNarr('fine',false,true);await wait(1100)}
+
+};
+Object.assign(FWD,FWD4);
+function planFlight(){const o=mapWide();const tmp=cam(document.createElement('div'),MW,MH,true);tmp.set(o);
+  const keep=cells.map((c,i)=>i).filter(i=>((i*37)%100)<70);
+  const slots=L.houses.map((h,i)=>({i,p:tmp.to(h.x,h.y)}));
+  const xs=slots.map(s=>s.p.x),ys=slots.map(s=>s.p.y);const sx0=Math.min(...xs),sx1=Math.max(...xs),sy0=Math.min(...ys),sy1=Math.max(...ys);
+  const cs=keep.map(i=>({i,u:(cells[i].gx-G.ox)/(G.gw||1),v:(cells[i].gy-G.oy)/(G.gh||1)}));
+  const ss=slots.map(s=>({i:s.i,u:(s.p.x-sx0)/(sx1-sx0||1),v:(s.p.y-sy0)/(sy1-sy0||1)}));
+  const pairs=[];cs.forEach(c=>ss.forEach(s=>pairs.push([(c.u-s.u)**2+(c.v-s.v)**2,c.i,s.i])));pairs.sort((a,b)=>a[0]-b[0]);
+  const uc=new Set(),us=new Set();assign=[];pairs.forEach(([d,ci,si])=>{if(uc.has(ci)||us.has(si))return;uc.add(ci);us.add(si);assign[si]={cell:ci,cat:catOf(year,ci)}});
+  return keep}
+async function flight(){
+  const w=$('#mapWorld');const keep=new Set(planFlight());variants();
+  setNarr(null);
+  await tween(800,e=>cells.forEach(c=>c.el.style.opacity=lerp(.07,1,e)));
+  instant(w);w.classList.remove('built','withTrees','withLm');wh.forEach(im=>im.style.transform='scale(1)');Object.keys(LEGP).forEach(k=>LEGP[k]=0);drawLegs(1);setSeason(0);
+  $('#dotF').classList.remove('in');$('#dotM').classList.remove('in');placeDot('#dotM',...R.r1[0]);
+  const o=mapWide();mc.set({...o,s:o.s*1.35});scene('#map',true);
+  const zoom=mc.go(o,2800,ease);
+  const bg=tween(1100,t=>$('#wbg').style.opacity=1-t);
+  const start=cells.map(c=>({x:c.x,y:c.y}));
+  await tween(700,t=>cells.forEach((c,i)=>{const s=start[i];const ox=(s.x+G.cw/2-G.cx)*.22*t,oy=(s.y+G.ch/2-G.cy)*.22*t;cellPos(c,s.x+ox,s.y+oy,keep.has(i)?1:1-.5*t,keep.has(i)?1:1-t)}));
+  const open=cells.map(c=>({x:c.x,y:c.y}));
+  assign.forEach(a=>{const im=cells[a.cell].imgs[4];im.src='assets/'+CATS[a.cat].vi+'.png';im.style.setProperty('--d','0s');im.style.transition='none';im.classList.remove('on')});
+  await tween(1900,t=>{assign.forEach((a,si)=>{const c=cells[a.cell];const st=open[a.cell];const dl=((si*17)%70)/70*.25;const tt=Math.max(0,Math.min(1,(t-dl)/(1-.25)));const e=ease(tt);const h=L.houses[si];const p=mc.to(h.x,h.y);const k=BASEW*mc.s/G.cw;const tx=p.x-k*G.cw/2,ty=p.y-k*G.ch;cellPos(c,lerp(st.x,tx,e),lerp(st.y,ty,e),lerp(1,k,e));const v=Math.max(0,Math.min(1,(tt-.25)/.5));c.imgs[c.cat].style.opacity=1-v;c.imgs[4].style.opacity=v})},x=>x);
+  await zoom;await bg;
+  w.classList.add('built');cellsEl.style.display='none';cells.forEach(c=>{c.imgs.forEach(im=>{im.style.opacity='';im.style.transition=''})});
+  await wait(150);
+  wh.forEach((im,i)=>im.style.transform=`scale(${houseScale(i)})`);await wait(600);
+  w.classList.add('withTrees');await wait(1000);
+  await mc.go(mapOverview(),1500);
+  w.classList.add('withLm');await wait(800);
+  $('#dotM').classList.add('in');await wait(600);
+  scene('#waffle',false)}
+
+/* ---------- scroll: un gesto = un passaggio ---------- */
+const stepsEl=$('#steps');
+function renderSteps(){stepsEl.innerHTML='';STEPS.forEach((n,i)=>{const s=document.createElement('div');s.className='step'+(i>SI('ask')&&!profile?' locked':'');stepsEl.appendChild(s)});const t=document.createElement('div');t.className='tail';stepsEl.appendChild(t)}
+renderSteps();
+function stepH(){return stepsEl.firstElementChild.getBoundingClientRect().height||vh()*.34}
+let rest=0,endT,inFlight=-1;
+function maxStep(){return profile?STEPS.length-1:SI('ask')}
+function onScroll(){const pos=scrollY/stepH();let t=rest;if(pos>=rest+.1)t=rest+1;else if(pos<=rest-.1)t=rest-1;t=Math.max(0,Math.min(maxStep(),t));if(t!==target){target=t;pump()}
+  recenter();clearTimeout(endT);endT=setTimeout(settle,180)}
+function settle(){rest=target;const y=Math.round(rest*stepH());if(Math.abs(scrollY-y)>1)scrollTo({top:y,behavior:'instant'})}
+if('onscrollend' in window)addEventListener('scrollend',()=>{clearTimeout(endT);endT=setTimeout(settle,30)});
+async function pump(){
+  if(running){if(target<inFlight){runId++}return}
+  if(target<cur){cur=target;applyState(cur);return}
+  while(target>cur){running=true;inFlight=cur+1;try{await FWD[STEPS[inFlight]]();cur=inFlight}catch(e){if(e!==ABORT)console.error(e);running=false;inFlight=-1;cur=target;applyState(cur);return}running=false;inFlight=-1;if(dirty){dirty=false;applyState(cur)}}
+}
+addEventListener('scroll',onScroll,{passive:true});
+let rz,wasMob=isMobile();addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeDoors();sizeCamp();placeAura();
+  if(isMobile()!==wasMob){wasMob=isMobile();const name=STEPS[cur];buildSteps();renderSteps();cur=Math.max(0,SI(name)>=0?SI(name):SI('age15'));target=rest=cur;scrollTo({top:cur*stepH(),behavior:'instant'})}
+  if(running){dirty=true;return}applyState(cur)},140)});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+scrollTo(0,0);setYear(2025,false);sizeDoors();sizeCamp();placeLabs();applyState(0);
+document.fonts&&document.fonts.ready.then(()=>{placeAura();sizeDoors();placeLabs();if(!running)applyState(cur)});
+window.__dbg={jump(n,p){profile=p;$$('.ans').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===p));renderSteps();runId++;running=false;cur=target=rest=SI(n);scrollTo({top:cur*stepH(),behavior:'instant'});if(!assign){gridSize();layoutWaffle();setCats(year,false);planFlight()}applyState(cur)},nc,mc,get BL(){return BL},get cur(){return cur},get name(){return STEPS[cur]},get target(){return target},get running(){return running},get profile(){return profile},get year(){return year},get steps(){return STEPS.slice()},cells,ev:()=>ev.slice(),notifs:()=>[...document.querySelectorAll('.notif:not(.out)')].map(n=>n.textContent),labs:()=>labs.map(l=>[l.d.textContent,l.d.style.left,l.d.style.top]),season:()=>season};
+}
+</script>
+</body>
+</html>
